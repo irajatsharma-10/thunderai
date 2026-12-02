@@ -68,4 +68,47 @@ describe("PreviewFrame", () => {
     expect(el.querySelector('iframe[title="Preview"]')).toBeNull();
     expect(el.textContent).toContain("Preparing live preview");
   });
+
+  it("hides the blank starter iframe and shows a retry state when initial generation fails", () => {
+    let retried = false;
+    const el = mount(
+      <PreviewFrame
+        status="ready"
+        url="https://starter-preview.local"
+        generationError="Upstream 502: high demand"
+        hasGeneratedArtifact={false}
+        onRetryGeneration={() => {
+          retried = true;
+        }}
+      />
+    );
+
+    expect(el.querySelector('iframe[title="Preview"]')).toBeNull();
+    expect(el.textContent).toContain("Generation failed");
+    expect(el.textContent).toContain("Upstream 502: high demand");
+
+    const retryBtn = Array.from(el.querySelectorAll("button")).find((b) =>
+      b.textContent?.includes("Retry generation")
+    );
+    expect(retryBtn).toBeDefined();
+    act(() => {
+      retryBtn!.click();
+    });
+    expect(retried).toBe(true);
+  });
+
+  it("keeps the generated app preview visible if a follow-up edit fails", () => {
+    const el = mount(
+      <PreviewFrame
+        status="ready"
+        url="https://generated-app.local"
+        generationError="Upstream 502: high demand"
+        hasGeneratedArtifact={true}
+      />
+    );
+
+    const iframe = el.querySelector('iframe[title="Preview"]') as HTMLIFrameElement | null;
+    expect(iframe).not.toBeNull();
+    expect(iframe?.src).toContain("https://generated-app.local");
+  });
 });

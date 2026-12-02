@@ -26,7 +26,10 @@ interface PreviewFrameProps {
   projectId?: string | null;
   error?: string | null;
   isGeneratingInitial?: boolean;
+  generationError?: string | null;
+  hasGeneratedArtifact?: boolean;
   installTelemetry?: InstallTelemetry;
+  onRetryGeneration?: () => void;
   onRetryInstall?: () => void;
   onRollback?: () => void;
   onInspectLogs?: () => void;
@@ -56,7 +59,10 @@ export function PreviewFrame({
   projectId,
   error,
   isGeneratingInitial = false,
+  generationError = null,
+  hasGeneratedArtifact = true,
   installTelemetry,
+  onRetryGeneration,
   onRetryInstall,
   onRollback,
   onInspectLogs,
@@ -176,6 +182,38 @@ export function PreviewFrame({
               <button
                 onClick={onInspectLogs}
                 className="flex items-center gap-1.5 px-3 h-8 rounded-full bg-st-sheet hover:bg-st-paper-2 border border-st-line text-st-ink-soft hover:text-st-ink text-xs transition-colors cursor-pointer"
+              >
+                <TerminalIcon className="w-3.5 h-3.5" /> View logs
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (generationError && !hasGeneratedArtifact) {
+    return (
+      <div className="h-full flex items-center justify-center bg-st-paper p-6">
+        <div className="text-center max-w-md w-full bg-st-sheet border border-st-line rounded-2xl p-6 shadow-workspace">
+          <div className="w-10 h-10 rounded-xl bg-error/10 border border-error/20 flex items-center justify-center mx-auto mb-3">
+            <AlertCircle className="w-5 h-5 text-error" />
+          </div>
+          <p className="mb-1.5 text-sm font-semibold text-st-ink">Generation failed</p>
+          <p className="text-xs text-st-ink-soft leading-relaxed mb-4">{generationError}</p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {onRetryGeneration && (
+              <button
+                onClick={onRetryGeneration}
+                className="st-btn h-8 px-3.5 text-xs cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Retry generation
+              </button>
+            )}
+            {onInspectLogs && (
+              <button
+                onClick={onInspectLogs}
+                className="flex items-center gap-1.5 px-3 h-8 rounded-full bg-st-paper-2 hover:bg-st-paper-3 border border-st-line text-st-ink-soft hover:text-st-ink text-xs transition-colors cursor-pointer"
               >
                 <TerminalIcon className="w-3.5 h-3.5" /> View logs
               </button>

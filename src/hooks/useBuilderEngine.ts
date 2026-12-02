@@ -20,6 +20,10 @@ import {
   PipelineContext,
   generationPipeline,
 } from "@/lib/builder/generationPipeline";
+import {
+  markPendingStepsFailed,
+  resetFailedStepsToPending,
+} from "@/lib/builder/stepStatus";
 import { Step } from "@/types/steps";
 import { FileItem } from "@/types/fileViewer";
 import { ChatMessage } from "@/types/chat";
@@ -202,6 +206,7 @@ export function useBuilderEngine({
     async (chatMessages: ChatMessage[], projectId: string, waitForInit?: Promise<void>) => {
       setGenerationError(null);
       setGenerating(true);
+      setSteps(resetFailedStepsToPending);
       retryMessagesRef.current = chatMessages;
       setStreamingText("");
       setBuilderEvents([{ type: "thinking", timestamp: Date.now() }]);
@@ -310,6 +315,7 @@ export function useBuilderEngine({
           setGenerationError(`Generation failed: ${msg}. Click Retry to try again.`);
         }
         emitEvent({ type: "error", timestamp: Date.now(), message: msg });
+        setSteps(markPendingStepsFailed);
         setGenerationStage("idle");
         setGenerating(false);
       }
@@ -353,6 +359,7 @@ export function useBuilderEngine({
   const stopGenerationUI = useCallback((errorMessage?: string) => {
     if (errorMessage) {
       setGenerationError(errorMessage);
+      setSteps(markPendingStepsFailed);
       emitEvent({ type: "error", timestamp: Date.now(), message: errorMessage });
     }
     setGenerationStage("idle");

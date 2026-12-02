@@ -411,6 +411,13 @@ function BuilderContent() {
   const hasGeneratedArtifact = state.llmMessages.some(
     (m) => m.role === "assistant" && m.content.includes("<boltArtifact")
   );
+  const handleRetryGeneration = () => {
+    if (project.projectId) {
+      void engine.retry(project.projectId);
+    } else {
+      void initializer.retry();
+    }
+  };
 
   const isDark = theme === "dark";
 
@@ -582,13 +589,7 @@ function BuilderContent() {
         <GenerationError
           message={engine.generationError}
           onExportLog={handleExportRunLog}
-          onRetry={() => {
-            if (project.projectId) {
-              void engine.retry(project.projectId);
-            } else {
-              void initializer.retry();
-            }
-          }}
+          onRetry={handleRetryGeneration}
         />
       )}
 
@@ -805,7 +806,10 @@ function BuilderContent() {
                 projectId={project.projectId}
                 error={runtime.error}
                 isGeneratingInitial={engine.generating && !hasGeneratedArtifact}
+                generationError={engine.generationError}
+                hasGeneratedArtifact={hasGeneratedArtifact}
                 installTelemetry={runtime.installTelemetry}
+                onRetryGeneration={handleRetryGeneration}
                 onRetryInstall={() => { void runtime.retryInstall(); }}
                 onRollback={() => { void runtime.rollbackDependencies(); }}
                 onInspectLogs={() => setActiveTab("terminal")}
