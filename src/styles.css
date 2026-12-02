@@ -1,0 +1,671 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * ThunderAI design system — dark IDE palette (originally Tailwind v4 @theme
+ * in the Next.js source, ported here and merged with the shadcn tokens).
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+
+  /* Landing glow accents (brand tri-tone, used on marketing surfaces only) */
+  --color-glow-violet: oklch(0.82 0.12 215);
+  --color-glow-violet-light: oklch(0.88 0.08 215);
+  --color-glow-pink: oklch(0.72 0.12 200);
+  --color-glow-sky: oklch(0.7 0.11 225);
+
+  /* Font Sizes */
+  --text-xs: 11px;
+  --text-xs--line-height: 1.5;
+  --text-sm: 12px;
+  --text-sm--line-height: 1.5;
+  --text-base: 13px;
+  --text-base--line-height: 1.5;
+  --text-md: 14px;
+  --text-md--line-height: 1.5;
+  --text-lg: 16px;
+  --text-lg--line-height: 1.4;
+  --text-xl: 20px;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 1.15;
+  --text-3xl--letter-spacing: -0.02em;
+  --text-4xl: 48px;
+  --text-4xl--line-height: 1.1;
+  --text-4xl--letter-spacing: -0.03em;
+
+  /* Workspace layout sizes */
+  --width-panel-build: 280px;
+  --width-panel-files: 240px;
+
+  /* Box shadows */
+  --shadow-modal: 0 0 0 1px oklch(0.2 0.025 265 / 0.12), 0 8px 24px oklch(0.2 0.025 265 / 0.18);
+  --shadow-dropdown: 0 0 0 1px oklch(0.2 0.025 265 / 0.12), 0 4px 12px oklch(0.2 0.025 265 / 0.14);
+  --shadow-focus: 0 0 0 2px oklch(0.995 0.003 88), 0 0 0 4px oklch(0.5 0.17 262);
+
+  /* Animations & keyframes */
+  --animate-shimmer: shimmer 1.5s ease infinite;
+  --animate-fadeIn: fadeIn 200ms ease forwards;
+  --animate-pulse-soft: pulse-soft 1.4s ease infinite;
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @keyframes fadeIn {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  @keyframes slideInFile {
+    0% { opacity: 0; transform: translateX(-8px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes cursorBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+  @keyframes stageGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(79, 209, 255, 0); }
+    50% { box-shadow: 0 0 0 4px rgba(79, 209, 255, 0.15); }
+  }
+}
+
+
+/*
+ * ONE palette. Every legacy token family (bg-*, text-*, border-*, st-*, ide-*)
+ * is an alias of the same semantic values below, so every page — landing,
+ * login, dashboard, builder — renders from a single color map.
+ */
+@theme inline {
+  --color-bg-base: var(--st-paper);
+  --color-bg-elevated: var(--st-sheet);
+  --color-bg-surface: var(--st-paper-2);
+  --color-bg-overlay: var(--st-paper-3);
+  --color-bg-subtle: var(--st-paper-2);
+  --color-border-faint: var(--st-line);
+  --color-border-default: var(--st-line-strong);
+  --color-border-strong: var(--st-ink-faint);
+  --color-text-primary: var(--st-ink);
+  --color-text-secondary: var(--st-ink-soft);
+  --color-text-tertiary: var(--st-ink-faint);
+  --color-text-disabled: var(--st-ink-faint);
+  --color-accent-hover: var(--st-storm-2);
+  --color-accent-subtle: var(--st-storm-soft);
+  --color-success: var(--st-ok);
+  --color-warning: var(--st-warn);
+  --color-error: var(--st-err);
+  --color-info: var(--st-storm);
+  --color-storm: var(--st-storm);
+  --color-storm-soft: var(--st-storm-soft);
+  --color-thought: var(--st-thought);
+}
+
+/* Named sizes that Tailwind's spacing scale does not cover */
+@utility w-panel-build {
+  width: 280px;
+}
+@utility w-panel-files {
+  width: 240px;
+}
+@utility max-w-dashboard {
+  max-width: 960px;
+}
+@utility max-w-auth {
+  max-width: 380px;
+}
+@utility duration-fast {
+  transition-duration: 100ms;
+}
+@utility duration-normal {
+  transition-duration: 150ms;
+}
+@utility duration-slow {
+  transition-duration: 250ms;
+}
+
+/* shadcn token values — ThunderAI dark palette (single dark theme) */
+:root {
+  /* Thunder palette — warm paper, deep ink, volt highlight, storm-blue action */
+  --st-paper: oklch(0.975 0.008 88);
+  --st-paper-2: oklch(0.945 0.012 86);
+  --st-paper-3: oklch(0.915 0.016 84);
+  --st-sheet: oklch(0.995 0.003 88);
+  --st-ink: oklch(0.2 0.025 265);
+  --st-ink-soft: oklch(0.42 0.02 265);
+  --st-ink-faint: oklch(0.6 0.015 265);
+  --st-line: oklch(0.2 0.025 265 / 0.1);
+  --st-line-strong: oklch(0.2 0.025 265 / 0.18);
+  --st-volt: oklch(0.91 0.19 106);
+  --st-volt-deep: oklch(0.78 0.18 95);
+  --st-storm: oklch(0.5 0.17 262);
+  --st-storm-2: oklch(0.6 0.16 250);
+  --st-storm-soft: oklch(0.5 0.17 262 / 0.1);
+  --st-thought: oklch(0.55 0.12 300);
+  --st-night: oklch(0.16 0.03 265);
+  --st-ok: oklch(0.62 0.15 150);
+  --st-warn: oklch(0.72 0.15 70);
+  --st-err: oklch(0.58 0.2 27);
+
+  --ide-accent: var(--st-storm);
+  --ide-accent-soft: var(--st-storm-soft);
+  --ide-accent-border: oklch(0.5 0.17 262 / 0.3);
+  --ide-accent-text: var(--st-storm);
+
+  --st-gradient-sky: radial-gradient(60% 55% at 50% 40%, color-mix(in oklab, var(--st-volt) 55%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 70% 60%, color-mix(in oklab, var(--st-storm-2) 35%, transparent), transparent 70%);
+  --st-shadow-card: 0 1px 0 var(--st-line), 0 24px 60px -24px color-mix(in oklab, var(--st-ink) 35%, transparent);
+  --st-shadow-strike: 0 0 0 1px var(--st-ink), 6px 6px 0 var(--st-ink);
+  --st-workspace-shadow: 0 1px 2px color-mix(in oklab, var(--st-ink) 5%, transparent), 0 12px 32px -20px color-mix(in oklab, var(--st-ink) 18%, transparent);
+
+  --radius: 0.625rem;
+  --background: var(--st-paper);
+  --foreground: var(--st-ink);
+  --card: var(--st-sheet);
+  --card-foreground: var(--st-ink);
+  --popover: var(--st-sheet);
+  --popover-foreground: var(--st-ink);
+  --primary: var(--st-ink);
+  --primary-foreground: var(--st-paper);
+  --secondary: var(--st-paper-2);
+  --secondary-foreground: var(--st-ink);
+  --muted: var(--st-paper-2);
+  --muted-foreground: var(--st-ink-soft);
+  --accent: var(--st-storm);
+  --accent-foreground: var(--st-sheet);
+  --destructive: var(--st-err);
+  --destructive-foreground: var(--st-sheet);
+  --border: var(--st-line);
+  --input: var(--st-line-strong);
+  --ring: var(--st-storm);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    border-color: var(--color-border);
+    box-sizing: border-box;
+  }
+
+  html {
+    height: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100%;
+    background-color: var(--color-bg-base);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+}
+
+/* ─── Shimmer utility ──────────────────────────────────────────── */
+.shimmer-bg {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #27272a 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease infinite;
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #111113;
+}
+::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}
+
+/* ─── Text selection ─────────────────────────────────────────────── */
+::selection {
+  background-color: rgb(79 209 255 / 0.3);
+}
+
+/* ─── Custom Landing Page Utilities ────────────────────────────── */
+.grid-bg {
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, var(--st-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--st-line) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 60% 40% at 50% 50%, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 40% at 50% 50%, black 40%, transparent 100%);
+}
+
+.radial-glow {
+  background: radial-gradient(circle 600px at 50% 300px, rgba(79, 209, 255, 0.07), rgba(79, 209, 255, 0.02), transparent 70%);
+  pointer-events: none;
+}
+
+/* Glow border effect for input */
+.glow-box {
+  position: relative;
+}
+.glow-box::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(79, 209, 255, 0.25), rgba(255,255,255,0.06), rgba(79, 209, 255, 0.1));
+  z-index: -1;
+  opacity: 0.8;
+  transition: opacity 150ms ease, inset 150ms ease;
+}
+.glow-box:focus-within::after {
+  opacity: 1;
+  inset: -2px;
+  background: linear-gradient(135deg, rgba(79, 209, 255, 0.6), rgba(255,255,255,0.1), rgba(79, 209, 255, 0.3));
+}
+
+/* Radix UI Tooltip styles */
+.tooltip-content {
+  background-color: #1f1f23;
+  color: #fafafa;
+  border: 1px solid #3f3f46;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-family: var(--font-sans);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  animation: tooltip-fade-in 100ms ease;
+  z-index: 100;
+}
+
+@keyframes tooltip-fade-in {
+  from { opacity: 0; transform: scale(0.96) translateY(2px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Dialog Overlay and Content styles (Stormpaper surface) */
+.dialog-overlay {
+  background-color: color-mix(in oklab, var(--st-night) 52%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  position: fixed;
+  inset: 0;
+  animation: overlay-show 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1000;
+}
+
+.dialog-content {
+  background-color: var(--st-paper);
+  color: var(--st-ink);
+  border: 1px solid var(--st-ink);
+  border-radius: 24px;
+  box-shadow: var(--st-shadow-strike), 0 28px 70px -24px color-mix(in oklab, var(--st-night) 45%, transparent);
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 92vw;
+  max-width: 420px;
+  padding: 28px;
+  animation: content-show 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1001;
+}
+
+.dialog-content:focus {
+  outline: none;
+}
+
+@keyframes overlay-show {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes content-show {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ─── Builder: File creation animation ─────────────────────────── */
+.file-creation-entry {
+  opacity: 0;
+  animation: slideInFile 250ms ease forwards;
+}
+
+/* ─── Builder: Streaming cursor ────────────────────────────────── */
+.streaming-cursor {
+  animation: cursorBlink 800ms step-end infinite;
+}
+
+/* ─── Builder: Active generation stage glow ────────────────────── */
+.generation-stage-active {
+  animation: stageGlow 2s ease infinite;
+}
+
+/* ─── Builder: New file animation in explorer ──────────────────── */
+.file-node-new {
+  animation: slideInFile 200ms ease forwards, fileHighlight 1.5s ease forwards;
+}
+
+@keyframes fileHighlight {
+  0% { background-color: rgba(79, 209, 255, 0.12); }
+  100% { background-color: transparent; }
+}
+
+/* ─── Cinematic landing ─────────────────────────────────────────── */
+@keyframes rise { from { opacity: 0; transform: translateY(0.6em); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes drift { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(0,-14px,0); } }
+.word-rise { display: inline-block; opacity: 0; animation: rise 900ms cubic-bezier(.2,.7,.2,1) forwards; }
+.float-slow { animation: drift 7s ease-in-out infinite; }
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 900ms ease, transform 900ms cubic-bezier(.2,.7,.2,1); }
+.reveal.is-in { opacity: 1; transform: none; }
+.text-luminous { background: linear-gradient(100deg, var(--color-text-primary) 10%, var(--color-glow-violet) 45%, var(--color-glow-pink) 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hairline { background: linear-gradient(90deg, transparent, var(--color-border-default), transparent); height: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .word-rise, .reveal { opacity: 1 !important; transform: none !important; animation: none !important; filter: none !important; }
+  .float-slow { animation: none; }
+}
+
+@layer components {
+  .btn-quiet {
+    display: inline-flex; align-items: center; height: 2rem; padding: 0 0.75rem;
+    border-radius: 0.375rem; border: 1px solid var(--color-border-default);
+    font-size: 12px; color: var(--color-text-primary); background: var(--color-bg-surface);
+  }
+  .btn-quiet:hover { border-color: var(--color-border-strong); background: var(--color-bg-overlay); }
+}
+
+/* Marketing brand layer */
+:root {
+  --brand-volt: oklch(0.86 0.17 200);
+  --brand-volt-deep: oklch(0.62 0.15 230);
+  --brand-ember: oklch(0.8 0.15 75);
+  --brand-ink: oklch(0.13 0.01 260);
+  --gradient-volt: linear-gradient(120deg, var(--brand-volt) 0%, oklch(0.95 0.05 200) 45%, var(--brand-ember) 100%);
+  --glow-volt: 0 0 60px -10px color-mix(in oklab, var(--brand-volt) 60%, transparent);
+}
+@theme inline {
+  --color-volt: var(--brand-volt);
+  --color-volt-deep: var(--brand-volt-deep);
+  --color-ember: var(--brand-ember);
+  --color-ink: var(--brand-ink);
+}
+@utility text-gradient-volt {
+  background: var(--gradient-volt);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility glow-volt {
+  box-shadow: var(--glow-volt);
+}
+@utility grain {
+  &::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.06;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+}
+@utility marquee {
+  animation: marquee 38s linear infinite;
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .marquee { animation: none; } }
+
+/* Premium marketing layer v2 */
+@theme {
+  --font-geist: "Geist", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+}
+:root {
+  --mk-bg: oklch(0.12 0.005 260);
+  --mk-panel: oklch(0.16 0.006 260);
+  --mk-panel-2: oklch(0.19 0.007 260);
+  --mk-line: oklch(1 0 0 / 0.08);
+  --mk-line-strong: oklch(1 0 0 / 0.14);
+  --mk-text: oklch(0.97 0.003 260);
+  --mk-dim: oklch(0.72 0.01 260);
+  --mk-faint: oklch(0.52 0.01 260);
+  --mk-syn-key: oklch(0.78 0.12 300);
+  --mk-syn-str: oklch(0.82 0.13 150);
+  --mk-syn-fn: oklch(0.82 0.11 230);
+  --mk-syn-num: oklch(0.82 0.13 70);
+  --mk-ok: oklch(0.78 0.16 150);
+}
+@theme inline {
+  --color-mk-bg: var(--mk-bg);
+  --color-mk-panel: var(--mk-panel);
+  --color-mk-panel-2: var(--mk-panel-2);
+  --color-mk-line: var(--mk-line);
+  --color-mk-line-strong: var(--mk-line-strong);
+  --color-mk-text: var(--mk-text);
+  --color-mk-dim: var(--mk-dim);
+  --color-mk-faint: var(--mk-faint);
+  --color-syn-key: var(--mk-syn-key);
+  --color-syn-str: var(--mk-syn-str);
+  --color-syn-fn: var(--mk-syn-fn);
+  --color-syn-num: var(--mk-syn-num);
+  --color-mk-ok: var(--mk-ok);
+}
+@utility mk-window {
+  background: linear-gradient(180deg, var(--mk-panel-2), var(--mk-panel));
+  border: 1px solid var(--mk-line-strong);
+  box-shadow: 0 0 0 1px oklch(0 0 0 / 0.4), 0 40px 120px -20px oklch(0 0 0 / 0.7), 0 0 80px -30px color-mix(in oklab, var(--brand-volt) 35%, transparent);
+}
+@utility mk-hairline-top {
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--brand-volt) 70%, transparent), transparent);
+}
+@utility mk-btn {
+  display: inline-flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding: 0 1.1rem;
+  border-radius: 9999px; font-weight: 500; font-size: 14px;
+  background: var(--mk-text); color: var(--mk-bg);
+  transition: transform .2s, box-shadow .3s;
+  &:hover { transform: translateY(-1px); box-shadow: 0 8px 30px -8px color-mix(in oklab, var(--brand-volt) 70%, transparent); }
+}
+@utility mk-btn-ghost {
+  display: inline-flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding: 0 1.1rem;
+  border-radius: 9999px; font-size: 14px; color: var(--mk-text);
+  border: 1px solid var(--mk-line-strong); background: oklch(1 0 0 / 0.02);
+  transition: background .2s, border-color .2s;
+  &:hover { background: oklch(1 0 0 / 0.06); border-color: oklch(1 0 0 / 0.25); }
+}
+@utility caret {
+  animation: caretBlink 1s steps(1) infinite;
+}
+@keyframes caretBlink { 50% { opacity: 0; } }
+
+/* ─── Thunder "Stormpaper" identity (marketing surfaces) ───────────
+ * Warm paper, storm ink, one volt-yellow strike. Builder keeps its dark IDE palette. */
+
+@theme inline {
+  --color-st-paper: var(--st-paper);
+  --color-st-paper-2: var(--st-paper-2);
+  --color-st-ink: var(--st-ink);
+  --color-st-ink-soft: var(--st-ink-soft);
+  --color-st-ink-faint: var(--st-ink-faint);
+  --color-st-line: var(--st-line);
+  --color-st-volt: var(--st-volt);
+  --color-st-volt-deep: var(--st-volt-deep);
+  --color-st-storm: var(--st-storm);
+  --color-st-night: var(--st-night);
+  --font-geist: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+}
+@utility st-sky { background: var(--st-gradient-sky); filter: blur(40px); }
+@utility st-card { background: var(--st-paper); border: 1px solid var(--st-line); box-shadow: var(--st-shadow-card); }
+@utility st-strike-shadow { box-shadow: var(--st-shadow-strike); }
+@utility st-grain {
+  &::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E"); }
+}
+@utility st-highlight {
+  background: linear-gradient(transparent 58%, var(--st-volt) 58%, var(--st-volt) 92%, transparent 92%);
+}
+@utility st-btn {
+  display: inline-flex; align-items: center; gap: .5rem; height: 2.5rem; padding: 0 1.1rem; border-radius: 999px;
+  background: var(--st-ink); color: var(--st-paper); font-weight: 500; font-size: 14px;
+  transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms, background 180ms;
+  &:hover { transform: translate(-2px,-2px); box-shadow: 3px 3px 0 var(--st-volt-deep); }
+  &:active { transform: translate(0,0) scale(.97); box-shadow: none; }
+}
+@utility st-chip {
+  display: inline-flex; align-items: center; gap: .35rem; height: 2rem; padding: 0 .85rem; border-radius: 999px;
+  border: 1px solid var(--st-line); background: color-mix(in oklab, var(--st-paper) 80%, transparent);
+  color: var(--st-ink-soft); font-size: 13px; transition: all 160ms ease;
+  &:hover { border-color: var(--st-ink); color: var(--st-ink); background: var(--st-volt); transform: translateY(-1px); }
+}
+@keyframes st-flash { 0%,92%,100% { opacity: 0 } 93% { opacity: .9 } 95% { opacity: .2 } 96% { opacity: .7 } }
+@keyframes st-blink { 50% { opacity: 0 } }
+@utility st-flash { animation: st-flash 7s infinite; }
+@utility st-caret { animation: st-blink 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .st-flash { animation: none; } }
+
+/* Working surfaces share the brand, without the landing-page spectacle. */
+
+@theme inline {
+  --color-st-sheet: var(--st-sheet);
+  --shadow-workspace: var(--st-workspace-shadow);
+}
+.storm-workspace {
+  font-family: var(--font-geist);
+  color: var(--st-ink);
+  background: var(--st-paper);
+}
+.storm-workspace h1, .storm-workspace h2, .storm-workspace h3 {
+  font-family: var(--font-geist);
+  letter-spacing: 0;
+}
+.storm-workspace ::selection { background: var(--st-volt); color: var(--st-ink); }
+.storm-workspace ::-webkit-scrollbar-track { background: transparent; }
+.storm-workspace ::-webkit-scrollbar-thumb { background: var(--st-line); }
+.storm-workspace .shimmer-bg {
+  background-image: linear-gradient(90deg, transparent, var(--st-paper-2), transparent);
+}
+.storm-ide {
+  background: var(--st-night);
+  color: var(--st-paper);
+}
+.workspace-enter { animation: workspace-enter 450ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes workspace-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .storm-workspace *, .storm-workspace *::before, .storm-workspace *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Agent activity (intelligence layer) ---------- */
+.agent-block { padding: 2px 0; }
+.agent-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 6px; margin: 0 -6px; border-radius: 8px;
+}
+button.agent-row { cursor: pointer; transition: background-color 120ms ease; }
+button.agent-row:hover { background: var(--st-paper-2); }
+.agent-file {
+  display: flex; align-items: center; gap: 8px;
+  padding: 3px 6px 3px 22px; border-radius: 6px;
+}
+.agent-file:hover { background: var(--st-paper-2); }
+.agent-shimmer-text {
+  background: linear-gradient(90deg, var(--st-ink-faint) 0%, var(--st-ink) 50%, var(--st-ink-faint) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmer 1.6s linear infinite;
+}
+.agent-typing::after {
+  content: ""; display: inline-block; width: 6px; height: 12px; margin-left: 2px;
+  vertical-align: -2px; background: var(--st-storm); animation: cursorBlink 1s steps(1) infinite;
+}
+
+/* ---------- Builder: dark IDE theme (same token names, dark values) ---------- */
+.ide-dark {
+  --st-paper: oklch(0.17 0.008 265);
+  --st-paper-2: oklch(0.215 0.009 265);
+  --st-paper-3: oklch(0.26 0.01 265);
+  --st-sheet: oklch(0.195 0.008 265);
+  --st-ink: oklch(0.95 0.005 265);
+  --st-ink-soft: oklch(0.76 0.01 265);
+  --st-ink-faint: oklch(0.56 0.012 265);
+  --st-line: oklch(1 0 0 / 0.08);
+  --st-line-strong: oklch(1 0 0 / 0.14);
+  --st-volt: oklch(0.91 0.19 106);
+  --st-volt-deep: oklch(0.78 0.18 95);
+  --st-storm: oklch(0.72 0.14 245);
+  --st-storm-2: oklch(0.8 0.12 240);
+  --st-storm-soft: oklch(0.72 0.14 245 / 0.14);
+  --st-thought: oklch(0.75 0.12 300);
+  --st-ok: oklch(0.75 0.16 150);
+  --st-warn: oklch(0.8 0.15 75);
+  --st-err: oklch(0.7 0.19 25);
+  --st-workspace-shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px -20px oklch(0 0 0 / 0.6);
+  --ide-accent-border: oklch(0.72 0.14 245 / 0.35);
+  --background: var(--st-paper);
+  --foreground: var(--st-ink);
+  --card: var(--st-sheet);
+  --card-foreground: var(--st-ink);
+  --popover: var(--st-sheet);
+  --popover-foreground: var(--st-ink);
+  --primary: var(--st-ink);
+  --primary-foreground: var(--st-paper);
+  --secondary: var(--st-paper-2);
+  --secondary-foreground: var(--st-ink);
+  --muted: var(--st-paper-2);
+  --muted-foreground: var(--st-ink-soft);
+  --accent: var(--st-volt);
+  --accent-foreground: oklch(0.18 0.02 265);
+  --border: var(--st-line);
+  --input: var(--st-line-strong);
+  --ring: var(--st-storm);
+  color-scheme: dark;
+  background: var(--st-paper);
+  color: var(--st-ink);
+}
+.ide-dark ::selection { background: var(--st-storm-soft); color: var(--st-ink); }
