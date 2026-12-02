@@ -10,6 +10,7 @@ import { isAbortError } from "@/lib/error-capture";
 import { buildSystemPrompt } from "@/lib/ai/prompts/buildSystemPrompt";
 import { classifyRequest, selectGenerationModel, STRONG_GENERATION_MODEL } from "@/lib/ai/prompts/intent";
 import { resolveAiProviderConfig } from "@/lib/ai/provider";
+import { callUpstreamWithRetry } from "@/lib/ai/upstreamRetry";
 import { nodeStarterTemplate } from "@/config/templates/nodeStarterTemplate";
 import { reactStarterTemplate } from "@/config/templates/reactStarterTemplate";
 import type { ChatMessage } from "@/types/chat";
@@ -264,34 +265,35 @@ export const Route = createFileRoute("/api/chat")({
             requestPayload.reasoning_effort =
               intent.intent === "build" && intent.complexity === "complex" ? "medium" : "low";
           }
-          const requestBody = JSON.stringify(requestPayload);
-
-          const callGateway = () =>
+          const callGateway = (model: string, signal: AbortSignal) =>
             fetch(provider.endpoint, {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
                 Authorization: `Bearer ${provider.apiKey}`,
               },
-              body: requestBody,
-              signal: request.signal,
+              body: JSON.stringify({ ...requestPayload, model }),
+              signal,
             });
 
-          let gatewayRes = await callGateway();
-          if (gatewayRes.status === 502 || gatewayRes.status === 503) {
-            await new Promise((r) => setTimeout(r, 1200));
-            gatewayRes = await callGateway();
-          }
+          // Retry retryable provider errors with backoff, then an optional
+          // fallback model; each attempt is bounded by a timeout.
+          const upstream = await callUpstreamWithRetry({
+            call: callGateway,
+            model: resolvedModel,
+            fallbackModel: process.env.AI_FALLBACK_MODEL?.trim() || undefined,
+            signal: request.signal,
+          });
+          const gatewayRes = upstream.response;
 
           if (!gatewayRes.ok) {
-            const rawErr = await gatewayRes.text().catch(() => "");
-            const message = extractUpstreamError(rawErr, gatewayRes.status);
+            const message = extractUpstreamError(upstream.errorText ?? "", gatewayRes.status);
             console.error(
-              `[/api/chat] Upstream ${gatewayRes.status} (${provider.provider}, model=${resolvedModel}):`,
+              `[/api/chat] Upstream ${gatewayRes.status} (${provider.provider}, model=${upstream.model}):`,
               message
             );
             return jsonError(gatewayRes.status === 429 ? 429 : 502, {
-              error: `${message} (model: ${resolvedModel})`,
+              error: `${message} (model: ${upstream.model})`,
               code: gatewayRes.status === 429 ? "UPSTREAM_RATE_LIMIT" : "UPSTREAM_ERROR",
             });
           }
@@ -376,7 +378,7 @@ export const Route = createFileRoute("/api/chat")({
               ? error.cause.message
               : undefined;
           const detail = causeMsg && causeMsg !== msg ? `${msg} (${causeMsg})` : msg;
-          return jsonError(500, { error: detail || "Generation failed" });
+          return jsonError(/timed out after/.test(msg) ? 504 : 500, { error: detail || "Generation failed" });
         }
       },
     },
