@@ -223,15 +223,30 @@ export async function finalize(
   files.push(...filesWithoutPkg);
   if (packageJson) files.push({ path: "package.json", content: packageJson });
 
+  const previewIsRunning = ctx.runtime.status === "ready";
+
   if (files.length > 0) {
     console.time("[Pipeline] mount");
     console.log("[Pipeline] mounting", files.length, "files");
-    const tree = buildMountStructure(files);
-    await ctx.runtime.mount(tree);
+    if (previewIsRunning && !dependenciesChanged && files.length <= 15) {
+      // Write styles/hooks/lib modules before components/pages so Vite HMR
+      // never resolves an import before a newly created module exists on disk.
+      const rank = (p: string) => {
+        if (/\.(css|scss)$/.test(p)) return 0;
+        if (/(^|\/)(types|lib|utils|hooks|config|services|store)\//.test(p)) return 1;
+        if (/(^|\/)components\//.test(p)) return 2;
+        return 3;
+      };
+      const ordered = [...files].sort((a, b) => rank(a.path) - rank(b.path));
+      for (const file of ordered) {
+        await ctx.runtime.writeFile(file.path, file.content);
+      }
+    } else {
+      const tree = buildMountStructure(files);
+      await ctx.runtime.mount(tree);
+    }
     console.timeEnd("[Pipeline] mount");
   }
-
-  const previewIsRunning = ctx.runtime.status === "ready";
 
   console.log(
     "[Pipeline] dependenciesChanged:",

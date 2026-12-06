@@ -8,48 +8,56 @@
  */
 import { Step, StepType } from "@/types/steps";
 
+function extractAttr(tag: string, attr: string): string | undefined {
+  const match = tag.match(new RegExp(`\\b${attr}\\s*=\\s*["']([^"']*)["']`, "i"));
+  return match?.[1];
+}
+
 export function parseXml(response: string): Step[] {
   const steps: Step[] = [];
   let stepId = 1;
 
-  const titleMatch = response.match(/<boltArtifact[^>]*title="([^"]*)"/);
-  const artifactTitle = titleMatch ? titleMatch[1] : 'Project Files';
+  const titleMatch = response.match(/<boltArtifact[^>]*\btitle=["']([^"']*)["']/i);
+  const artifactTitle = titleMatch ? titleMatch[1] : "Project Files";
 
   steps.push({
     id: stepId++,
     title: artifactTitle,
-    description: '',
+    description: "",
     type: StepType.CreateFolder,
-    status: 'pending'
+    status: "pending",
   });
 
-  const actionRegex = /<boltAction\s+type="([^"]*)"(?:\s+filePath="([^"]*)")?>([\s\S]*?)<\/boltAction>/g;
+  // Match <boltAction ...> regardless of attribute order, quote style, or extra attributes.
+  const actionRegex = /<boltAction\b([^>]*)>([\s\S]*?)<\/boltAction>/gi;
 
   let match;
   while ((match = actionRegex.exec(response)) !== null) {
-    const [, type, filePath, content] = match;
+    const [, attrs = "", rawContent = ""] = match;
+    const actionType = extractAttr(attrs, "type");
+    const filePath = extractAttr(attrs, "filePath");
 
-    if (type === 'file') {
-      let code = content.trim();
+    if (actionType === "shell") {
+      steps.push({
+        id: stepId++,
+        title: "Run command",
+        description: "",
+        type: StepType.RunScript,
+        status: "pending",
+        code: rawContent.trim(),
+      });
+    } else if (actionType === "file" || filePath) {
+      let code = rawContent.trim();
       code = code.replace(/^```[a-zA-Z]*\n/, "").replace(/\n```$/, "").trim();
 
       steps.push({
         id: stepId++,
-        title: `Create ${filePath || 'file'}`,
-        description: '',
+        title: `Create ${filePath || "file"}`,
+        description: "",
         type: StepType.CreateFile,
-        status: 'pending',
-        code: code,
-        path: filePath
-      });
-    } else if (type === 'shell') {
-      steps.push({
-        id: stepId++,
-        title: 'Run command',
-        description: '',
-        type: StepType.RunScript,
-        status: 'pending',
-        code: content.trim()
+        status: "pending",
+        code,
+        path: filePath,
       });
     }
   }
