@@ -340,17 +340,18 @@ function LandingPage() {
                 What do you want to build?
               </label>
               <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-st-ink-faint">
-                <Sparkles className="w-3 h-3 text-st-storm" /> Powered by Gemini 4 Argon
+                 Powered by Gemini 4 Hydrogen
               </span>
             </div>
             <div className="relative">
               <textarea
                 id="prompt"
                 rows={2}
+                data-lenis-prevent
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) start(e); }}
-                className="relative z-10 w-full resize-none bg-transparent px-5 pt-2 text-lg outline-none"
+                className="relative z-10 w-full resize-none bg-transparent px-5 pt-2 text-lg outline-none overflow-y-auto overscroll-contain"
               />
               {!prompt && (
                 <div aria-hidden className="absolute left-5 top-2 text-lg text-st-ink-faint pointer-events-none">

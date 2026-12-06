@@ -7,6 +7,7 @@ import { useEffect, useState, useRef, useCallback, Suspense, lazy } from "react"
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FileExplorer } from "@/components/editor/FileExplorer";
 import { mergeFileIntoTree } from "@/lib/utils/treeMerger";
+import { resizeTextarea } from "@/lib/utils";
 import { toMountStructure } from "@/lib/utils/fileUtils";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { Loader } from "@/components/ui/Loader";
@@ -318,6 +319,7 @@ function BuilderContent() {
     if (!userPrompt.trim() || engine.generating || !project.projectId) return;
     engine.generateFollowUp(userPrompt, project.projectId);
     setUserPrompt("");
+    if (chatInputRef.current) chatInputRef.current.style.height = "auto";
   }, [userPrompt, engine, project.projectId]);
 
   const handleAskAiToFix = useCallback(
@@ -655,8 +657,7 @@ function BuilderContent() {
                   value={userPrompt}
                   onChange={(e) => {
                     setUserPrompt(e.target.value);
-                    e.target.style.height = "auto";
-                    e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+                    resizeTextarea(e.target, 120);
                   }}
                   placeholder={
                     isLoading ? "Generating…"
@@ -666,7 +667,7 @@ function BuilderContent() {
                   }
                   disabled={isLoading || !isProjectReady}
                   rows={1}
-                  className="flex-1 bg-transparent text-sm text-st-ink placeholder:text-st-ink-faint outline-none resize-none disabled:opacity-40 leading-relaxed min-h-[24px]"
+                  className="flex-1 bg-transparent text-sm text-st-ink placeholder:text-st-ink-faint outline-none resize-none max-h-[120px] overflow-y-auto overscroll-contain select-text disabled:opacity-40 leading-relaxed min-h-[24px]"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSendFollowUp(); }
                   }}

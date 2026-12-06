@@ -425,7 +425,7 @@ function Dashboard() {
                     }
                   }}
                   placeholder="Describe the app, tool or API you want…"
-                  className="w-full bg-transparent text-st-ink placeholder:text-st-ink-faint px-1.5 py-1 text-[15px] outline-none resize-none leading-relaxed"
+                  className="w-full bg-transparent text-st-ink placeholder:text-st-ink-faint px-1.5 py-1 text-[15px] outline-none resize-none overflow-y-auto overscroll-contain leading-relaxed"
                 />
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <span className="text-[11px] text-st-ink-faint pl-1.5 hidden sm:inline">Enter to build · Shift + Enter for a new line</span>
