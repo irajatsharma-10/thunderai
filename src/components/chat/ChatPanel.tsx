@@ -76,10 +76,10 @@ export function ChatPanel({ messages, streamingText, generating, generationStage
   const liveClarifications = generating ? parseClarifications(streamingText, true) : [];
 
   return (
-    <div ref={scrollRef} className="h-full overflow-y-auto px-4 py-4 space-y-5">
+    <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-4 space-y-5 select-text">
       {visible.length === 0 && !generating && (
         <div className="h-full flex flex-col items-center justify-center text-center gap-3 select-none px-4">
-          <div className="w-10 h-10 rounded-xl bg-st-ink border border-st-ink flex items-center justify-center shadow-[3px_3px_0_var(--st-volt)]">
+          <div className="w-10 h-10 rounded-xl bg-st-volt-ink border border-st-line-strong flex items-center justify-center shadow-[3px_3px_0_var(--st-volt)]">
             <BoltMark className="w-4 h-5" />
           </div>
           <div>
@@ -131,7 +131,7 @@ export function ChatPanel({ messages, streamingText, generating, generationStage
 function AgentHeader() {
   return (
     <div className="flex items-center gap-2">
-      <div className="w-5 h-5 rounded-md bg-st-ink border border-st-ink flex items-center justify-center">
+      <div className="w-5 h-5 rounded-md bg-st-volt-ink border border-st-line-strong flex items-center justify-center">
         <BoltMark className="w-2.5 h-3" />
       </div>
       <span className="text-[12px] font-semibold tracking-tight text-st-ink">thunder</span>

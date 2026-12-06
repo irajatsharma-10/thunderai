@@ -80,7 +80,7 @@ function readProjectHealthMap(projects: Project[]): Record<string, ProjectHealth
 function HealthBadge({ health }: { health: ProjectHealth }) {
   if (health === "ready") {
     return (
-      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-st-volt/85 border border-st-ink/15 text-st-ink shrink-0">
+      <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-st-volt/85 border border-st-volt-ink/15 text-st-volt-ink shrink-0">
         <CheckCircle2 className="w-3 h-3" /> Running
       </span>
     );
@@ -384,7 +384,7 @@ function Dashboard() {
             {user?.avatar ? (
               <img src={user.avatar} alt={user.name || "Profile"} referrerPolicy="no-referrer" className="w-7 h-7 rounded-full object-cover border border-st-line" />
             ) : (
-              <div className="w-7 h-7 rounded-full bg-st-volt text-st-ink flex items-center justify-center text-xs font-semibold">
+              <div className="w-7 h-7 rounded-full bg-st-volt text-st-volt-ink flex items-center justify-center text-xs font-semibold">
                 {user?.name?.charAt(0).toUpperCase() || "U"}
               </div>
             )}
@@ -542,7 +542,7 @@ function Dashboard() {
                   >
                     <div className="relative h-28 bg-st-paper-2 border-b border-st-line flex items-center justify-center overflow-hidden">
                       <div aria-hidden className="absolute inset-0 grid-bg opacity-60" />
-                      <div className="relative w-11 h-11 rounded-xl bg-st-sheet border border-st-line flex items-center justify-center text-st-ink-soft group-hover:bg-st-volt group-hover:text-st-ink transition-colors">
+                      <div className="relative w-11 h-11 rounded-xl bg-st-sheet border border-st-line flex items-center justify-center text-st-ink-soft group-hover:bg-st-volt group-hover:text-st-volt-ink transition-colors">
                         <ProjectIcon className="w-5 h-5" />
                       </div>
                       <div className="absolute top-2.5 right-2.5"><HealthBadge health={health} /></div>

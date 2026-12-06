@@ -7,7 +7,7 @@ export function BoltMark({ className }: { className?: string }) {
       <path
         d="M12 0 L1 14 H9 L7 24 L19 9 H11 Z"
         fill="var(--st-volt)"
-        stroke="var(--st-ink)"
+        stroke="var(--st-volt-ink)"
         strokeWidth="1.5"
         strokeLinejoin="round"
       />

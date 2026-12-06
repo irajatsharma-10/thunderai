@@ -157,7 +157,7 @@ export function PreviewFrame({
             {onAskAiToFix && (
               <button
                 onClick={() => onAskAiToFix(fixPrompt)}
-                className="flex items-center gap-1.5 px-3.5 h-8 rounded-full bg-st-volt hover:bg-st-volt-deep border border-st-ink/20 text-st-ink text-xs font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3.5 h-8 rounded-full bg-st-volt hover:bg-st-volt-deep border border-st-volt-ink/20 text-st-volt-ink text-xs font-medium transition-colors cursor-pointer"
               >
                 <Sparkles className="w-3.5 h-3.5" /> Fix with AI
               </button>
@@ -173,7 +173,7 @@ export function PreviewFrame({
             {onRollback && installTelemetry?.canRollback && (
               <button
                 onClick={onRollback}
-                className="flex items-center gap-1.5 px-3 h-8 rounded-full bg-st-paper-2 hover:bg-st-volt border border-st-line text-st-ink text-xs font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 h-8 rounded-full bg-st-paper-2 hover:bg-st-volt border border-st-line text-st-ink hover:text-st-volt-ink text-xs font-medium transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> Rollback deps
               </button>
@@ -238,7 +238,7 @@ export function PreviewFrame({
         <div aria-hidden className="grid-bg absolute inset-0 opacity-45 pointer-events-none" />
 
         <div className="relative text-center max-w-[360px] w-full rounded-2xl bg-st-sheet/95 backdrop-blur-sm border border-st-line-strong shadow-workspace px-6 py-7">
-          <div className="w-11 h-11 rounded-xl bg-st-ink border border-st-ink flex items-center justify-center mx-auto mb-4 shadow-[3px_3px_0_var(--st-volt)]">
+          <div className="w-11 h-11 rounded-xl bg-st-volt-ink border border-st-line-strong flex items-center justify-center mx-auto mb-4 shadow-[3px_3px_0_var(--st-volt)]">
             <BoltMark className="w-4 h-5 animate-pulse" />
           </div>
 
@@ -290,7 +290,7 @@ export function PreviewFrame({
                 {onRetryInstall && (
                   <button
                     onClick={onRetryInstall}
-                    className="px-2.5 py-1 rounded-full bg-st-volt border border-st-ink/20 text-st-ink cursor-pointer"
+                    className="px-2.5 py-1 rounded-full bg-st-volt border border-st-volt-ink/20 text-st-volt-ink cursor-pointer"
                   >
                     Retry
                   </button>
@@ -311,7 +311,7 @@ export function PreviewFrame({
                     className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${isDone
                         ? "bg-success scale-100"
                         : isActive
-                          ? "bg-st-volt border border-st-ink scale-110 animate-pulse"
+                          ? "bg-st-volt border border-st-volt-ink scale-110 animate-pulse"
                           : "bg-st-paper-2 border border-st-line-strong scale-100"
                       }`}
                     title={stage.label}

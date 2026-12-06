@@ -16,7 +16,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        storm: "bg-st-volt text-st-ink border border-st-ink/15 hover:bg-st-volt-deep shadow-sm focus-visible:ring-st-ink",
+        storm: "bg-st-volt text-st-volt-ink border border-st-volt-ink/15 hover:bg-st-volt-deep shadow-sm focus-visible:ring-st-ink",
         stormOutline: "border border-st-line bg-background text-st-ink hover:bg-st-paper-2 hover:border-st-ink/30 focus-visible:ring-st-ink",
         stormGhost: "text-st-ink-soft hover:bg-st-paper-2 hover:text-st-ink focus-visible:ring-st-ink",
       },

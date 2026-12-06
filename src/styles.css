@@ -176,6 +176,7 @@
   --st-line-strong: oklch(0.2 0.025 265 / 0.18);
   --st-volt: oklch(0.91 0.19 106);
   --st-volt-deep: oklch(0.78 0.18 95);
+  --st-volt-ink: oklch(0.18 0.025 265);
   --st-storm: oklch(0.5 0.17 262);
   --st-storm-2: oklch(0.6 0.16 250);
   --st-storm-soft: oklch(0.5 0.17 262 / 0.1);
@@ -532,6 +533,7 @@
   --color-st-line: var(--st-line);
   --color-st-volt: var(--st-volt);
   --color-st-volt-deep: var(--st-volt-deep);
+  --color-st-volt-ink: var(--st-volt-ink);
   --color-st-storm: var(--st-storm);
   --color-st-night: var(--st-night);
   --font-geist: "Geist", ui-sans-serif, system-ui, sans-serif;
@@ -638,6 +640,7 @@ button.agent-row:hover { background: var(--st-paper-2); }
   --st-line-strong: oklch(1 0 0 / 0.14);
   --st-volt: oklch(0.91 0.19 106);
   --st-volt-deep: oklch(0.78 0.18 95);
+  --st-volt-ink: oklch(0.18 0.02 265);
   --st-storm: oklch(0.72 0.14 245);
   --st-storm-2: oklch(0.8 0.12 240);
   --st-storm-soft: oklch(0.72 0.14 245 / 0.14);

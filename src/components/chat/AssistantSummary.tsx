@@ -147,7 +147,7 @@ export function AssistantSummary({
             <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
             Ready to preview
           </span>
-          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-st-volt/85 border border-st-ink/15 text-st-ink">
+          <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-st-volt/85 border border-st-volt-ink/15 text-st-volt-ink">
             Summary
           </span>
         </div>
@@ -190,7 +190,7 @@ export function AssistantSummary({
                     key={itemIdx}
                     className="flex items-start gap-2.5 rounded-xl bg-st-paper/80 border border-st-line/80 px-2.5 py-2"
                   >
-                    <span className="mt-0.5 w-5 h-5 rounded-md bg-st-volt/85 border border-st-ink/20 text-st-ink font-mono text-[10px] font-semibold flex items-center justify-center shrink-0">
+                    <span className="mt-0.5 w-5 h-5 rounded-md bg-st-volt/85 border border-st-volt-ink/20 text-st-volt-ink font-mono text-[10px] font-semibold flex items-center justify-center shrink-0">
                       {itemIdx + 1}
                     </span>
                     <span className="flex-1 text-[12.5px] leading-relaxed text-st-ink-soft">
