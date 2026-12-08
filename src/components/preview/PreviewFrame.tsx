@@ -343,8 +343,8 @@ export function PreviewFrame({
   return (
     <div className="h-full flex flex-col bg-st-paper">
       {/* Preview Toolbar: Device Switcher, Route Bar, Reload & Open */}
-      <div className="h-10 px-3 bg-st-sheet border-b border-st-line flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-0.5 bg-st-paper-2 p-0.5 rounded-full border border-st-line">
+      <div className="h-10 px-2 sm:px-3 bg-st-sheet border-b border-st-line flex items-center justify-between gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-0.5 bg-st-paper-2 p-0.5 rounded-full border border-st-line shrink-0">
           {([
             { id: "desktop" as const, label: "Desktop", icon: Monitor },
             { id: "tablet" as const, label: "Tablet", icon: Tablet },
@@ -365,17 +365,17 @@ export function PreviewFrame({
           ))}
         </div>
 
-        <form onSubmit={handleRouteSubmit} className="flex-1 max-w-sm">
+        <form onSubmit={handleRouteSubmit} className="flex-1 min-w-0 max-w-sm">
           <input
             type="text"
             value={routeInput}
             onChange={(e) => setRouteInput(e.target.value)}
             aria-label="Preview route"
-            className="w-full h-7 px-3 rounded-full bg-st-paper-2 border border-st-line text-xs font-mono text-st-ink placeholder:text-st-ink-faint focus:outline-none focus:border-st-ink text-center"
+            className="w-full h-7 px-2 sm:px-3 rounded-full bg-st-paper-2 border border-st-line text-xs font-mono text-st-ink placeholder:text-st-ink-faint focus:outline-none focus:border-st-ink text-center"
           />
         </form>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={handleRefresh}
             className="p-1.5 rounded-full text-st-ink-soft hover:text-st-ink hover:bg-st-paper-2 transition-colors cursor-pointer"

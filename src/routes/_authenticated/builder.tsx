@@ -425,11 +425,12 @@ function BuilderContent() {
 
   return (
     <div className={`storm-workspace ${isDark ? "ide-dark" : ""} h-dvh min-h-0 bg-st-paper flex flex-col text-st-ink overflow-hidden select-none`}>
-      <header className="h-13 bg-st-sheet/95 backdrop-blur-md border-b border-st-line flex items-center px-3.5 gap-2.5 shrink-0 z-50">
+      <header className="h-13 bg-st-sheet/95 backdrop-blur-md border-b border-st-line flex items-center px-2.5 sm:px-3.5 gap-1.5 sm:gap-2.5 shrink-0 z-50">
         <button
           onClick={() => navigate({ to: "/dashboard" })}
           className="p-1.5 rounded-full text-st-ink-soft hover:text-st-ink hover:bg-st-paper-2 transition-colors cursor-pointer shrink-0"
           title="Back to workspace"
+          aria-label="Back to workspace"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
         </button>
@@ -446,11 +447,11 @@ function BuilderContent() {
           <PanelLeft className="w-3.5 h-3.5" />
         </button>
 
-        <div className="flex items-center gap-2 shrink-0 border-r border-st-line pr-3 mr-0.5">
+        <div className="flex items-center gap-2 shrink-0 border-r border-st-line pr-2 sm:pr-3 mr-0 sm:mr-0.5">
           <div className="w-7 h-7 rounded-lg bg-st-volt-ink border border-st-line-strong flex items-center justify-center shadow-[2px_2px_0_var(--st-volt)]">
             <BoltMark className="w-3 h-3.5" />
           </div>
-          <span className="text-[15px] font-semibold text-st-ink tracking-tight">thunder</span>
+          <span className="hidden sm:inline text-[15px] font-semibold text-st-ink tracking-tight">thunder</span>
           <span className="hidden sm:inline-flex items-center px-2 h-5 rounded-full bg-st-volt border border-st-volt-ink/20 text-[10px] font-semibold tracking-wide uppercase text-st-volt-ink">
             Studio
           </span>
@@ -494,7 +495,7 @@ function BuilderContent() {
           )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Stormpaper Segmented View Switcher */}
           <div className="hidden md:flex items-center gap-0.5 bg-st-paper-2 p-0.5 rounded-full border border-st-line mr-1">
             {(
@@ -568,21 +569,27 @@ function BuilderContent() {
           <button
             onClick={handleDownload}
             disabled={!state.files.length}
-            className="flex items-center gap-1.5 text-xs font-medium text-st-ink-soft hover:text-st-ink bg-st-paper-2 hover:bg-st-paper-3 border border-st-line disabled:opacity-35 disabled:cursor-not-allowed px-3 h-8 rounded-full transition-colors cursor-pointer"
+            title="Download ZIP"
+            aria-label="Download ZIP"
+            className="flex items-center justify-center gap-1.5 text-xs font-medium text-st-ink-soft hover:text-st-ink bg-st-paper-2 hover:bg-st-paper-3 border border-st-line disabled:opacity-35 disabled:cursor-not-allowed w-8 sm:w-auto px-0 sm:px-3 h-8 rounded-full transition-colors cursor-pointer"
           >
-            <Download className="w-3 h-3" /> Download
+            <Download className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+            <span className="hidden sm:inline">Download</span>
           </button>
 
           <button
             onClick={project.saveProject}
             disabled={!state.files.length || project.saveStatus === "saving"}
-            className={`flex items-center gap-1.5 text-xs font-medium disabled:opacity-35 disabled:cursor-not-allowed px-3.5 h-8 rounded-full transition-all cursor-pointer ${
+            title="Save project"
+            aria-label="Save project"
+            className={`flex items-center justify-center gap-1.5 text-xs font-medium disabled:opacity-35 disabled:cursor-not-allowed w-8 sm:w-auto px-0 sm:px-3.5 h-8 rounded-full transition-all cursor-pointer ${
               isDark
                 ? "bg-st-volt text-st-volt-ink hover:shadow-[2px_2px_0_var(--st-storm)]"
                 : "bg-st-ink text-st-paper hover:shadow-[2px_2px_0_var(--st-volt-deep)]"
             }`}
           >
-            <Save className="w-3 h-3" /> Save
+            <Save className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+            <span className="hidden sm:inline">Save</span>
           </button>
         </div>
       </header>
@@ -596,10 +603,11 @@ function BuilderContent() {
       )}
 
       {/* Mobile pane switcher (visible only on small screens) */}
-      <div className="md:hidden flex items-center gap-1 px-3 py-1.5 bg-st-sheet border-b border-st-line shrink-0">
+      <div className="md:hidden flex items-center gap-1 px-2.5 py-1.5 bg-st-sheet border-b border-st-line shrink-0">
         <button
+          type="button"
           onClick={() => setMobilePane("chat")}
-          className={`flex-1 h-7 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+          className={`flex-1 h-7 px-1.5 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer ${
             mobilePane === "chat"
               ? "bg-st-volt text-st-volt-ink border border-st-volt-ink/20"
               : "text-st-ink-soft hover:text-st-ink"
@@ -607,24 +615,44 @@ function BuilderContent() {
         >
           Chat
         </button>
-        <button
-          onClick={() => setMobilePane("workspace")}
-          className={`flex-1 h-7 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-            mobilePane === "workspace"
-              ? "bg-st-volt text-st-volt-ink border border-st-volt-ink/20"
-              : "text-st-ink-soft hover:text-st-ink"
-          }`}
-        >
-          Preview & Code
-        </button>
+        {(
+          [
+            { id: "preview" as const, label: "Preview", icon: Eye },
+            { id: "code" as const, label: "Code", icon: Code2 },
+            { id: "terminal" as const, label: "Logs", icon: TerminalIcon },
+          ]
+        ).map(({ id, label, icon: Icon }) => {
+          const isActive = mobilePane === "workspace" && activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setActiveTab(id);
+                setMobilePane("workspace");
+              }}
+              className={`flex-1 h-7 px-1.5 rounded-full text-[11.5px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                isActive
+                  ? "bg-st-volt text-st-volt-ink border border-st-volt-ink/20"
+                  : "text-st-ink-soft hover:text-st-ink"
+              }`}
+            >
+              <Icon className="w-3 h-3 shrink-0" />
+              <span>{label}</span>
+              {id === "terminal" && (runtime.status === "error" || runtime.installTelemetry.isSlow) && (
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${runtime.status === "error" ? "bg-error" : "bg-warning"}`} />
+              )}
+            </button>
+          );
+        })}
       </div>
 
       <div ref={splitContainerRef} className="flex-1 min-h-0 flex overflow-hidden relative bg-st-paper">
         {/* Left Rail — Chat-First Stream & Integrated Prompt Composer */}
         {!isChatCollapsed && (
           <aside
-            style={{ flexBasis: `${leftPanePct}%` }}
-            className={`${mobilePane === "chat" ? "flex w-full" : "hidden"} md:flex md:w-auto md:min-w-[240px] md:max-w-[60%] shrink-0 grow-0 bg-st-paper flex-col overflow-hidden min-h-0`}
+            style={{ "--left-pane-width": `${leftPanePct}%` } as React.CSSProperties}
+            className={`${mobilePane === "chat" ? "flex w-full" : "hidden"} md:flex basis-full md:basis-[var(--left-pane-width)] md:w-auto min-w-0 md:min-w-[240px] md:max-w-[60%] shrink-0 grow-0 bg-st-paper flex-col overflow-hidden min-h-0`}
           >
           <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
             <ChatPanel
@@ -725,14 +753,15 @@ function BuilderContent() {
         {/* Right Canvas — Framed Workspace Window */}
         <div className={`${mobilePane === "workspace" ? "flex" : "hidden"} md:flex flex-1 min-w-0 min-h-0 p-2 md:p-2.5 ${isChatCollapsed ? "" : "md:pl-0"} flex-col overflow-hidden`}>
           <main className="flex-1 bg-st-sheet border border-st-line rounded-2xl shadow-workspace flex flex-col overflow-hidden min-w-0">
-          {/* Secondary bar only shown in Code/Logs or on mobile */}
+          {/* Secondary bar shown in Code/Logs */}
           {activeTab !== "preview" && (
             <div className="h-9 bg-st-sheet border-b border-st-line px-3 flex items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1.5 min-w-0">
                 {activeTab === "code" && (
                   <button
+                    type="button"
                     onClick={() => setShowFileExplorer((v) => !v)}
-                    className={`p-1 rounded-md transition-colors cursor-pointer ${
+                    className={`flex items-center gap-1.5 px-2 h-6 rounded-md text-xs font-medium transition-colors cursor-pointer shrink-0 ${
                       showFileExplorer
                         ? "bg-st-paper-2 text-st-ink"
                         : "text-st-ink-soft hover:text-st-ink hover:bg-st-paper-2"
@@ -740,32 +769,49 @@ function BuilderContent() {
                     title="Toggle file explorer"
                   >
                     <PanelLeft className="w-3.5 h-3.5" />
+                    <span className="md:hidden">Files</span>
                   </button>
                 )}
-                <span className="text-xs font-medium text-st-ink-soft capitalize">{activeTab === "terminal" ? "Runtime Logs" : activeTab}</span>
+                <span className="text-xs font-medium text-st-ink-soft truncate">
+                  {activeTab === "terminal"
+                    ? "Runtime Logs"
+                    : selectedFile
+                      ? selectedFile.name
+                      : "Code"}
+                </span>
               </div>
             </div>
           )}
 
           <div className="flex-1 flex overflow-hidden relative min-h-0">
             {activeTab === "code" && showFileExplorer && (
-              <aside className="w-56 shrink-0 bg-st-paper/60 border-r border-st-line flex flex-col overflow-hidden">
-                <FileExplorer
-                  files={state.files}
-                  onFileSelect={(file) => {
-                    setSelectedFile(file);
-                    setActiveTab("code");
-                  }}
-                  selectedFilePath={selectedFile?.path}
-                  onCreateFile={(name) => { state.createFile(name); runtime.writeFile(name, ""); }}
-                  onCreateFolder={(name) => { state.createFolder(name); runtime.createDirectory(name); }}
-                  onDeleteFile={(path) => {
-                    state.deleteFile(path);
-                    runtime.deleteFile(path);
-                    setSelectedFile((prev) => prev?.path === path ? null : prev);
-                  }}
+              <>
+                <div
+                  onClick={() => setShowFileExplorer(false)}
+                  className="md:hidden absolute inset-0 z-10 bg-st-ink/20 backdrop-blur-[1px]"
+                  aria-hidden="true"
                 />
-              </aside>
+                <aside className="absolute inset-y-0 left-0 z-20 w-64 max-w-[85%] bg-st-sheet border-r border-st-line shadow-lg flex flex-col overflow-hidden md:static md:z-auto md:w-56 md:max-w-none md:shrink-0 md:bg-st-paper/60 md:shadow-none">
+                  <FileExplorer
+                    files={state.files}
+                    onFileSelect={(file) => {
+                      setSelectedFile(file);
+                      setActiveTab("code");
+                      if (typeof window !== "undefined" && window.innerWidth < 768) {
+                        setShowFileExplorer(false);
+                      }
+                    }}
+                    selectedFilePath={selectedFile?.path}
+                    onCreateFile={(name) => { state.createFile(name); runtime.writeFile(name, ""); }}
+                    onCreateFolder={(name) => { state.createFolder(name); runtime.createDirectory(name); }}
+                    onDeleteFile={(path) => {
+                      state.deleteFile(path);
+                      runtime.deleteFile(path);
+                      setSelectedFile((prev) => prev?.path === path ? null : prev);
+                    }}
+                  />
+                </aside>
+              </>
             )}
             <div className="flex-1 overflow-hidden relative min-w-0">
             <div
@@ -783,7 +829,7 @@ function BuilderContent() {
                   <CodeEditor file={selectedFile} allFiles={state.files} onContentChange={handleFileContentChange} theme={theme} />
                 </Suspense>
               ) : (
-                <div className="h-full flex flex-col items-center justify-center gap-3 bg-st-paper text-st-ink-faint">
+                <div className="h-full flex flex-col items-center justify-center gap-3 bg-st-paper text-st-ink-faint px-4">
                   <div className="w-10 h-10 rounded-xl bg-st-sheet border border-st-line flex items-center justify-center shadow-xs">
                     <FileCode2 className="w-4.5 h-4.5 text-st-ink-soft" />
                   </div>
@@ -791,6 +837,15 @@ function BuilderContent() {
                     <p className="text-xs font-medium text-st-ink-soft">No file selected</p>
                     <p className="text-[11px] text-st-ink-faint mt-0.5">Pick a file from the explorer</p>
                   </div>
+                  {!showFileExplorer && (
+                    <button
+                      type="button"
+                      onClick={() => setShowFileExplorer(true)}
+                      className="md:hidden h-8 px-3.5 rounded-full bg-st-sheet border border-st-line text-xs font-medium text-st-ink hover:bg-st-paper-2 transition-colors cursor-pointer"
+                    >
+                      Browse files
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -824,7 +879,7 @@ function BuilderContent() {
                 : "opacity-0 pointer-events-none"
                 }`}
             >
-              <div className="flex-1 min-h-0">
+              <div className="h-full min-h-0">
               <Suspense fallback={
                 <div className="h-full flex items-center justify-center text-text-tertiary">
                   <div className="animate-spin rounded-full h-5 w-5 border-2 border-text-tertiary/20 border-t-accent" />

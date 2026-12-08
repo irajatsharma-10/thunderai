@@ -57,6 +57,18 @@ function getLanguageFromPath(path: string): string {
 export function CodeEditor({ file, allFiles = [], onContentChange, theme = "light" }: CodeEditorProps) {
   const monacoRef = useRef<Monaco | null>(null);
   const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 });
+  const [isCompact, setIsCompact] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsCompact(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   // Sync all project files into Monaco's TypeScript/JavaScript language service for cross-file IntelliSense
   useEffect(() => {
@@ -204,7 +216,7 @@ export function CodeEditor({ file, allFiles = [], onContentChange, theme = "ligh
             </span>
           ))}
         </div>
-        <span className="text-[10px] uppercase tracking-wider text-st-ink-faint shrink-0 ml-2">
+        <span className="hidden sm:inline text-[10px] uppercase tracking-wider text-st-ink-faint shrink-0 ml-2">
           IntelliSense
         </span>
       </div>
@@ -220,14 +232,14 @@ export function CodeEditor({ file, allFiles = [], onContentChange, theme = "ligh
           onMount={handleEditorDidMount}
           onChange={handleChange}
           options={{
-            minimap: { enabled: true, scale: 1 },
+            minimap: { enabled: !isCompact, scale: 1 },
             fontSize: 13,
             fontFamily: 'var(--font-mono), "Fira Code", monospace',
             fontLigatures: true,
             wordWrap: 'on',
             scrollBeyondLastLine: false,
             padding: { top: 12, bottom: 12 },
-            lineNumbersMinChars: 3,
+            lineNumbersMinChars: isCompact ? 2 : 3,
             folding: true,
             automaticLayout: true,
             quickSuggestions: { other: true, comments: false, strings: true },
@@ -247,8 +259,8 @@ export function CodeEditor({ file, allFiles = [], onContentChange, theme = "ligh
       <div className="h-6 px-3 bg-st-sheet border-t border-st-line flex items-center justify-between text-[10px] font-mono text-st-ink-faint shrink-0">
         <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
         <div className="flex items-center gap-3">
-          <span>Spaces: 2</span>
-          <span>UTF-8</span>
+          <span className="hidden sm:inline">Spaces: 2</span>
+          <span className="hidden sm:inline">UTF-8</span>
           <span className="uppercase text-st-ink-soft">{language}</span>
         </div>
       </div>
