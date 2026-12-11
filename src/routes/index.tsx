@@ -10,8 +10,9 @@ import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import confetti from "canvas-confetti";
-import { ArrowRight, ArrowUp, Check, ChevronDown, Sparkles, Zap } from "lucide-react";
+import { ArrowRight, ArrowUp, Check, ChevronDown, LogOut, Sparkles, Zap } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 import { navigateAfterAuth, sanitizeNextPath } from "@/lib/auth/redirect";
 import { AuthModal } from "@/components/landing/AuthModal";
 import { StormCanvas } from "@/components/storm/StormCanvas";
@@ -96,6 +97,7 @@ const PLANS = [
 
 function LandingPage() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [prompt, setPrompt] = useState("");
@@ -288,7 +290,19 @@ function LandingPage() {
           </nav>
 
           {signedIn ? (
-            <Link to="/dashboard" className="st-btn">My projects <ArrowRight className="w-4 h-4" /></Link>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={logout}
+                className="inline-flex items-center gap-1.5 text-sm text-st-ink-soft hover:text-st-ink px-3 h-9 rounded-full hover:bg-st-paper-2 cursor-pointer transition-colors"
+                title="Sign out"
+                aria-label="Sign out"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Sign out</span>
+              </button>
+              <Link to="/dashboard" className="st-btn">My projects <ArrowRight className="w-4 h-4" /></Link>
+            </div>
           ) : (
             <div className="flex items-center gap-2">
               <button onClick={() => setDialogOpen(true)} className="hidden sm:block text-sm text-st-ink-soft hover:text-st-ink px-3 cursor-pointer transition-colors">Sign in</button>
@@ -658,7 +672,11 @@ function LandingPage() {
             <a href="#showcase" className="hover:text-st-ink">Showcase</a>
             <a href="#pricing" className="hover:text-st-ink">Pricing</a>
             <a href="#faq" className="hover:text-st-ink">FAQ</a>
-            <button onClick={() => setDialogOpen(true)} className="hover:text-st-ink cursor-pointer">Sign in</button>
+            {signedIn ? (
+              <button type="button" onClick={logout} className="hover:text-st-ink cursor-pointer">Sign out</button>
+            ) : (
+              <button onClick={() => setDialogOpen(true)} className="hover:text-st-ink cursor-pointer">Sign in</button>
+            )}
           </div>
         </div>
         <div className="st-wordmark mt-10 flex justify-center overflow-hidden text-[clamp(5rem,22vw,20rem)] font-semibold tracking-[-0.07em] leading-[0.8]" aria-label="thunder">

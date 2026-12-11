@@ -2,7 +2,7 @@
  * src/components/landing/AuthModal.tsx
  *
  * Stormpaper-styled authentication modal powered by Supabase Auth
- * (Google and GitHub OAuth only).
+ * (Google OAuth and Guest sign-in).
  */
 import * as Dialog from "@radix-ui/react-dialog";
 import { X, Zap } from "lucide-react";
@@ -38,7 +38,7 @@ export function AuthModal({ dialogOpen, setDialogOpen }: AuthModalProps) {
               Sign in to <span className="font-serif italic font-normal st-highlight">start building.</span>
             </Dialog.Title>
             <Dialog.Description className="text-[13px] text-st-ink-soft mt-1.5 leading-relaxed">
-              Continue with Google or GitHub to save your projects and open the live builder.
+              Continue with Google or as a guest to save your projects and open the live builder.
             </Dialog.Description>
           </div>
 

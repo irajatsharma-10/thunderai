@@ -26,7 +26,7 @@ function LoginPage() {
   const navigate = useNavigate();
   const { next } = Route.useSearch();
 
-  // Redirect automatically if already signed in or returning from Google/GitHub OAuth.
+  // Redirect automatically if already signed in or returning from Google OAuth.
   useEffect(() => {
     let active = true;
     const redirectIfSignedIn = () => {
@@ -90,7 +90,7 @@ function LoginPage() {
               <span className="font-serif italic font-normal st-highlight">Build today.</span>
             </h1>
             <p className="text-[13px] text-st-ink-soft mt-1.5 leading-relaxed">
-              Sign in or create your account with Google or GitHub to open your projects.
+              Sign in with Google or continue as a guest to open your projects.
             </p>
           </div>
 

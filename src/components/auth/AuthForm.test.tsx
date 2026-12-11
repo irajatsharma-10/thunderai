@@ -37,19 +37,28 @@ describe("AuthForm", () => {
     }
     container?.remove();
     container = null;
+    vi.unstubAllGlobals();
     vi.clearAllMocks();
   });
 
-  it("renders Google, GitHub, and Guest buttons with no email/password form", () => {
+  it("renders Google and Guest buttons with no GitHub or email/password auth", () => {
     const el = mount(<AuthForm idPrefix="test-auth" />);
     expect(el.textContent).toContain("Continue with Google");
-    expect(el.textContent).toContain("Continue with GitHub");
     expect(el.textContent).toContain("Continue as Guest");
+    expect(el.textContent).not.toContain("Continue with GitHub");
+    expect(el.querySelector("#test-auth-github")).toBeNull();
     expect(el.querySelector('input[type="email"]')).toBeNull();
     expect(el.querySelector('input[type="password"]')).toBeNull();
   });
 
-  it("triggers Google OAuth sign-in when clicked", async () => {
+  it("triggers Google OAuth sign-in when clicked and provider is enabled", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ external: { google: true } }),
+      }),
+    );
     const { supabase } = await import("@/integrations/supabase/client");
     const el = mount(<AuthForm idPrefix="test-auth" next="/builder?prompt=hi" />);
     const googleBtn = el.querySelector("#test-auth-google") as HTMLButtonElement;
@@ -65,6 +74,27 @@ describe("AuthForm", () => {
         queryParams: { access_type: "offline", prompt: "select_account" },
       }),
     });
+  });
+
+  it("shows an inline error without redirecting when Google OAuth is disabled in Supabase", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ external: { google: false } }),
+      }),
+    );
+    const { supabase } = await import("@/integrations/supabase/client");
+    const el = mount(<AuthForm idPrefix="test-auth" next="/builder?prompt=hi" />);
+    const googleBtn = el.querySelector("#test-auth-google") as HTMLButtonElement;
+
+    await act(async () => {
+      googleBtn.click();
+    });
+
+    expect(supabase.auth.signInWithOAuth).not.toHaveBeenCalled();
+    const alert = el.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain("Google OAuth is not enabled in your Supabase project yet");
   });
 
   it("triggers anonymous Guest sign-in when clicked", async () => {

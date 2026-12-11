@@ -14,8 +14,9 @@ import { Loader } from "@/components/ui/Loader";
 import {
   ArrowLeft, Check, AlertCircle, ArrowUp, FileCode2,
   Save, RefreshCw, Download, Eye, Code2, Terminal as TerminalIcon,
-  PanelLeft, Pencil, Sun, Moon, FileJson,
+  PanelLeft, Pencil, Sun, Moon, FileJson, LogOut,
 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { BoltMark } from "@/components/ui/BoltMark";
 import { PreviewFrame } from "@/components/preview/PreviewFrame";
 import { downloadRunLog } from "@/lib/builder/exportRunLog";
@@ -162,6 +163,7 @@ function WorkspaceStateBadge({
 
 function BuilderContent() {
   const navigate = useNavigate();
+  const { logout } = useAuth();
   const search = Route.useSearch();
   const prompt = search.prompt || "";
 
@@ -590,6 +592,16 @@ function BuilderContent() {
           >
             <Save className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
             <span className="hidden sm:inline">Save</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={logout}
+            title="Sign out"
+            aria-label="Sign out"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-st-ink-soft hover:text-st-ink bg-st-paper-2 hover:bg-st-paper-3 border border-st-line transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
           </button>
         </div>
       </header>

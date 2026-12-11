@@ -1,6 +1,6 @@
 /**
  * Shared Stormpaper OAuth / Guest sign-in component used by both /login and AuthModal.
- * Uses Supabase Auth (Google, GitHub, and optional Anonymous guest sign-in).
+ * Uses Supabase Auth (Google OAuth and optional Anonymous guest sign-in).
  */
 import { useEffect, useState } from "react";
 import { AlertCircle, ArrowRight, Loader2, UserRound } from "lucide-react";
@@ -22,13 +22,37 @@ function readOAuthCallbackError(): string | null {
   return desc ? desc.replace(/\+/g, " ") : `Sign-in failed (${code}).`;
 }
 
-function formatOAuthError(provider: "google" | "github", message: string): string {
+function formatGoogleOAuthError(message: string): string {
   const lower = message.toLowerCase();
   if (lower.includes("provider is not enabled") || lower.includes("unsupported provider")) {
-    const label = provider === "google" ? "Google" : "GitHub";
-    return `${label} OAuth is not enabled in your Supabase project yet. Enable ${label} in Supabase Dashboard → Authentication → Providers.`;
+    return "Google OAuth is not enabled in your Supabase project yet. Enable Google in Supabase Dashboard → Authentication → Providers, or use Continue as Guest below.";
   }
   return message;
+}
+
+/**
+ * Checks Supabase GoTrue's public `/auth/v1/settings` before initiating an OAuth
+ * browser redirect, because `signInWithOAuth` otherwise navigates directly to
+ * `/auth/v1/authorize` and renders raw JSON 400 errors when Google is off.
+ */
+async function isGoogleOAuthEnabled(): Promise<boolean> {
+  const baseUrl = import.meta.env["VITE_SUPABASE_URL"]?.replace(/\/+$/, "");
+  const apiKey = import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+  if (!baseUrl || !apiKey || typeof fetch !== "function") return true;
+
+  try {
+    const res = await fetch(`${baseUrl}/auth/v1/settings`, {
+      headers: { apikey: apiKey },
+    });
+    if (!res.ok) return true;
+    const data = (await res.json()) as { external?: Record<string, boolean> };
+    if (data?.external && typeof data.external["google"] === "boolean") {
+      return data.external["google"];
+    }
+    return true;
+  } catch {
+    return true;
+  }
 }
 
 function formatGuestError(message: string): string {
@@ -40,7 +64,7 @@ function formatGuestError(message: string): string {
 }
 
 export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
-  const [busy, setBusy] = useState<"google" | "github" | "guest" | null>(null);
+  const [busy, setBusy] = useState<"google" | "guest" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -50,24 +74,29 @@ export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
     }
   }, []);
 
-  const handleOAuth = async (provider: "google" | "github") => {
+  const handleGoogleSignIn = async () => {
     setError(null);
-    setBusy(provider);
+    setBusy("google");
     try {
       const target = sanitizeNextPath(next);
       if (target) sessionStorage.setItem("thunder_oauth_next", target);
 
+      const enabled = await isGoogleOAuthEnabled();
+      if (!enabled) {
+        setError(formatGoogleOAuthError("Unsupported provider: provider is not enabled"));
+        setBusy(null);
+        return;
+      }
+
       const { error: oauthErr } = await supabase.auth.signInWithOAuth({
-        provider,
+        provider: "google",
         options: {
           redirectTo: `${window.location.origin}/login`,
-          ...(provider === "google"
-            ? { queryParams: { access_type: "offline", prompt: "select_account" } }
-            : {}),
+          queryParams: { access_type: "offline", prompt: "select_account" },
         },
       });
       if (oauthErr) {
-        setError(formatOAuthError(provider, oauthErr.message || "Sign-in failed. Please try again."));
+        setError(formatGoogleOAuthError(oauthErr.message || "Sign-in failed. Please try again."));
         setBusy(null);
       }
     } catch {
@@ -110,7 +139,7 @@ export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
         <button
           id={`${idPrefix}-google`}
           type="button"
-          onClick={() => handleOAuth("google")}
+          onClick={handleGoogleSignIn}
           disabled={busy !== null}
           className="group w-full h-11 px-4 rounded-full bg-st-sheet border border-st-ink text-st-ink font-medium text-[13.5px] flex items-center justify-between transition-all duration-150 cursor-pointer hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--st-volt-deep)] active:translate-x-0 active:translate-y-0 active:shadow-none disabled:opacity-60 disabled:pointer-events-none"
         >
@@ -140,26 +169,6 @@ export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
             <span>Continue with Google</span>
           </span>
           <ArrowRight className="w-3.5 h-3.5 text-st-ink-faint group-hover:text-st-ink group-hover:translate-x-0.5 transition-all" />
-        </button>
-
-        <button
-          id={`${idPrefix}-github`}
-          type="button"
-          onClick={() => handleOAuth("github")}
-          disabled={busy !== null}
-          className="group w-full h-11 px-4 rounded-full bg-st-ink border border-st-ink text-st-paper font-medium text-[13.5px] flex items-center justify-between transition-all duration-150 cursor-pointer hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--st-volt-deep)] active:translate-x-0 active:translate-y-0 active:shadow-none disabled:opacity-60 disabled:pointer-events-none"
-        >
-          <span className="flex items-center gap-3">
-            {busy === "github" ? (
-              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-            ) : (
-              <svg className="w-4 h-4 shrink-0 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 1.27a11 11 0 0 0-3.48 21.46c.55.09.73-.24.73-.53v-1.85c-3.03.66-3.67-1.45-3.67-1.45-.5-1.26-1.21-1.6-1.21-1.6-.99-.68.07-.67.07-.67 1.09.08 1.67 1.13 1.67 1.13.97 1.66 2.54 1.18 3.16.9.1-.7.38-1.18.69-1.45-2.42-.27-4.96-1.21-4.96-5.38 0-1.19.42-2.16 1.12-2.92-.11-.28-.49-1.38.11-2.88 0 0 .92-.29 3 1.12a10.4 10.4 0 0 1 5.46 0c2.08-1.41 3-1.12 3-1.12.6 1.5.22 2.6.11 2.88.7.76 1.12 1.73 1.12 2.92 0 4.18-2.55 5.1-4.98 5.37.39.34.74 1.01.74 2.04v3.02c0 .29.19.63.74.53A11 11 0 0 0 12 1.27" />
-              </svg>
-            )}
-            <span>Continue with GitHub</span>
-          </span>
-          <ArrowRight className="w-3.5 h-3.5 text-st-paper/60 group-hover:text-st-volt group-hover:translate-x-0.5 transition-all" />
         </button>
 
         <button
