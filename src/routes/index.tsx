@@ -667,11 +667,13 @@ function LandingPage() {
       <footer className="border-t border-st-line pt-16 pb-8 overflow-hidden">
         <div className="max-w-6xl mx-auto px-5 flex flex-wrap justify-between gap-6 text-sm text-st-ink-soft">
           <p className="max-w-xs">Thunder turns a sentence into a running website you can use and show others.</p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-6">
             <a href="#how" className="hover:text-st-ink">How it works</a>
             <a href="#showcase" className="hover:text-st-ink">Showcase</a>
             <a href="#pricing" className="hover:text-st-ink">Pricing</a>
             <a href="#faq" className="hover:text-st-ink">FAQ</a>
+            <Link to="/privacy" className="hover:text-st-ink">Privacy</Link>
+            <Link to="/terms" className="hover:text-st-ink">Terms</Link>
             {signedIn ? (
               <button type="button" onClick={logout} className="hover:text-st-ink cursor-pointer">Sign out</button>
             ) : (
