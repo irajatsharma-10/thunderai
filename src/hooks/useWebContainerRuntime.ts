@@ -83,6 +83,7 @@ export function useWebContainerRuntime(projectId: string | null) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const previewUrlRef = useRef<string | null>(null);
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
+  const [devLogs, setDevLogs] = useState("");
   const [installTelemetry, setInstallTelemetry] = useState<InstallTelemetry>(INITIAL_INSTALL_TELEMETRY);
   usePreviewHost(projectId, { status, previewUrl, error: runtimeError });
 
@@ -211,6 +212,7 @@ export function useWebContainerRuntime(projectId: string | null) {
       options?: { preservePreviewUrl?: boolean }
     ) => {
       setStatus("starting");
+      setDevLogs("");
       if (!options?.preservePreviewUrl) {
         previewUrlRef.current = null;
         setPreviewUrl(null);
@@ -232,11 +234,18 @@ export function useWebContainerRuntime(projectId: string | null) {
         devProcessRef.current = process;
 
         let output = "";
+        let lastLogEmitAt = 0;
         const logs = {
           done: process.output.pipeTo(
             new WritableStream({
               write(chunk) {
                 output = `${output}${chunk}`.slice(-MAX_LOG_LENGTH);
+                const now = Date.now();
+                if (now - lastLogEmitAt > 200 || output.length < 400) {
+                  lastLogEmitAt = now;
+                  const snapshot = output.slice(-MAX_DIAGNOSTIC_LOG_LENGTH);
+                  setDevLogs(snapshot);
+                }
               },
             })
           ),
@@ -244,15 +253,17 @@ export function useWebContainerRuntime(projectId: string | null) {
         };
 
         const exitedBeforeReady = process.exit.then((code) => {
-          const output = logs.output();
+          const finalOutput = logs.output();
+          setDevLogs(finalOutput.slice(-MAX_DIAGNOSTIC_LOG_LENGTH));
           throw new Error(
-            `npm run dev exited with code ${code}.${output ? `\n\nLast output:\n${output}` : ""}`
+            `npm run dev exited with code ${code}.${finalOutput ? `\n\nLast output:\n${finalOutput}` : ""}`
           );
         });
 
         void process.exit.then((code) => {
           if (devProcessRef.current !== process) return;
 
+          setDevLogs(logs.output().slice(-MAX_DIAGNOSTIC_LOG_LENGTH));
           devProcessRef.current = null;
           setRuntimeError(`Development server exited with code ${code}.`);
           setStatus("error");
@@ -643,6 +654,7 @@ export function useWebContainerRuntime(projectId: string | null) {
     status,
     previewUrl,
     error: runtimeError,
+    devLogs,
     installTelemetry,
     webcontainer,
     initialize,

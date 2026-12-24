@@ -6,7 +6,11 @@ import JSZip from "jszip";
 import { useEffect, useState, useRef, useCallback, Suspense, lazy } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FileExplorer } from "@/components/editor/FileExplorer";
-import { mergeFileIntoTree } from "@/lib/utils/treeMerger";
+import {
+  areFileTreesEqual,
+  findFileByPath,
+  readWebContainerTree,
+} from "@/lib/webcontainer/filesystem/syncFileTree";
 import { resizeTextarea } from "@/lib/utils";
 import { toMountStructure } from "@/lib/utils/fileUtils";
 import { ChatPanel } from "@/components/chat/ChatPanel";
@@ -201,6 +205,12 @@ function BuilderContent() {
 
   const chatInputRef = useRef<HTMLTextAreaElement>(null);
   const loadedProjectIdRef = useRef<string | null>(null);
+  const filesRef = useRef<FileItem[]>(state.files);
+  const syncingFsRef = useRef(false);
+
+  useEffect(() => {
+    filesRef.current = state.files;
+  }, [state.files]);
 
   useEffect(() => {
     if (!prompt && !project.projectId) navigate({ to: "/dashboard", replace: true });
@@ -281,43 +291,54 @@ function BuilderContent() {
     }
   }, [runtime.status, engine.generating, engine.generationError]);
 
-  useEffect(() => {
-    if (runtime.status !== "ready") return;
+  const syncFromWebContainer = useCallback(async () => {
+    const wc = runtime.webcontainer;
+    if (
+      !wc ||
+      engine.generating ||
+      (runtime.status !== "ready" && runtime.status !== "error") ||
+      syncingFsRef.current
+    ) {
+      return;
+    }
 
-    const interval = setInterval(async () => {
-      try {
-        const rawPkg = await runtime.readFile("package.json");
-        if (!rawPkg) return;
-
-        state.setFiles((prev) => {
-          let currentPkgContent = "";
-          const findPkg = (items: FileItem[]): FileItem | undefined => {
-            for (const item of items) {
-              if (item.path === "/package.json" || item.path === "package.json") return item;
-              if (item.children) {
-                const found = findPkg(item.children);
-                if (found) return found;
-              }
-            }
-            return undefined;
-          };
-
-          const currentPkgNode = findPkg(prev);
-          if (currentPkgNode && currentPkgNode.content) {
-            currentPkgContent = currentPkgNode.content;
-          }
-
-          if (rawPkg !== currentPkgContent) {
-            return mergeFileIntoTree(prev, "package.json", rawPkg);
-          }
-          return prev;
+    syncingFsRef.current = true;
+    try {
+      const nextFiles = await readWebContainerTree(wc, filesRef.current);
+      if (!areFileTreesEqual(filesRef.current, nextFiles)) {
+        filesRef.current = nextFiles;
+        state.setFiles(nextFiles);
+        setSelectedFile((prev) => {
+          if (!prev) return null;
+          const match = findFileByPath(nextFiles, prev.path);
+          if (!match || match.type !== "file") return null;
+          return match.content !== prev.content ? match : prev;
         });
-      } catch {
       }
-    }, 2000);
+    } catch {
+      // Ignore transient filesystem reads while shell commands mutate folders.
+    } finally {
+      syncingFsRef.current = false;
+    }
+  }, [runtime.webcontainer, runtime.status, engine.generating, state.setFiles]);
+
+  // Keep React file tree (Code explorer, autosave, Deploy) synced with terminal edits.
+  useEffect(() => {
+    if (runtime.status !== "ready" && runtime.status !== "error") return;
+    if (!runtime.webcontainer || engine.generating) return;
+
+    const interval = setInterval(() => {
+      void syncFromWebContainer();
+    }, 1500);
 
     return () => clearInterval(interval);
-  }, [runtime, state.setFiles]);
+  }, [runtime.status, runtime.webcontainer, engine.generating, syncFromWebContainer]);
+
+  useEffect(() => {
+    if (activeTab === "code") {
+      void syncFromWebContainer();
+    }
+  }, [activeTab, syncFromWebContainer]);
 
   const handleSendFollowUp = useCallback(() => {
     if (!userPrompt.trim() || engine.generating || !project.projectId) return;
@@ -531,10 +552,10 @@ function BuilderContent() {
                   ? "bg-st-ink text-st-paper shadow-xs"
                   : "text-st-ink-soft hover:text-st-ink"
               }`}
-              title="Toggle runtime logs"
+              title="Toggle terminal"
             >
               <TerminalIcon className="w-3 h-3" />
-              <span>Logs</span>
+              <span>Terminal</span>
               {(runtime.status === "error" || runtime.installTelemetry.isSlow) && (
                 <span className={`w-1.5 h-1.5 rounded-full ${runtime.status === "error" ? "bg-error" : "bg-warning"}`} />
               )}
@@ -625,7 +646,10 @@ function BuilderContent() {
             files={state.files}
             deployment={project.deployment}
             onDeploymentChange={project.setDeployment}
-            onSaveBeforeDeploy={project.saveProject}
+            onSaveBeforeDeploy={async () => {
+              await syncFromWebContainer();
+              await project.saveProject();
+            }}
             isDark={isDark}
           />
 
@@ -666,7 +690,7 @@ function BuilderContent() {
           [
             { id: "preview" as const, label: "Preview", icon: Eye },
             { id: "code" as const, label: "Code", icon: Code2 },
-            { id: "terminal" as const, label: "Logs", icon: TerminalIcon },
+            { id: "terminal" as const, label: "Terminal", icon: TerminalIcon },
           ]
         ).map(({ id, label, icon: Icon }) => {
           const isActive = mobilePane === "workspace" && activeTab === id;
@@ -800,7 +824,7 @@ function BuilderContent() {
         {/* Right Canvas — Framed Workspace Window */}
         <div className={`${mobilePane === "workspace" ? "flex" : "hidden"} md:flex flex-1 min-w-0 min-h-0 p-2 md:p-2.5 ${isChatCollapsed ? "" : "md:pl-0"} flex-col overflow-hidden`}>
           <main className="flex-1 bg-st-sheet border border-st-line rounded-2xl shadow-workspace flex flex-col overflow-hidden min-w-0">
-          {/* Secondary bar shown in Code/Logs */}
+          {/* Secondary bar shown in Code/Terminal */}
           {activeTab !== "preview" && (
             <div className="h-9 bg-st-sheet border-b border-st-line px-3 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-1.5 min-w-0">
@@ -821,7 +845,7 @@ function BuilderContent() {
                 )}
                 <span className="text-xs font-medium text-st-ink-soft truncate">
                   {activeTab === "terminal"
-                    ? "Runtime Logs"
+                    ? "Terminal"
                     : selectedFile
                       ? selectedFile.name
                       : "Code"}
@@ -928,11 +952,21 @@ function BuilderContent() {
             >
               <div className="h-full min-h-0">
               <Suspense fallback={
-                <div className="h-full flex items-center justify-center text-text-tertiary">
-                  <div className="animate-spin rounded-full h-5 w-5 border-2 border-text-tertiary/20 border-t-accent" />
+                <div className="h-full flex items-center justify-center bg-st-paper">
+                  <Loader />
                 </div>
               }>
-                <Terminal webContainer={runtime.webcontainer} />
+                <Terminal
+                  webContainer={runtime.webcontainer}
+                  isVisible={activeTab === "terminal"}
+                  theme={theme}
+                  installLogs={runtime.installTelemetry.rawLogs}
+                  devLogs={runtime.devLogs}
+                  runtimeStatus={runtime.status}
+                  runtimeError={runtime.error}
+                  onAskAiToFix={project.projectId ? handleAskAiToFix : undefined}
+                  isGenerating={engine.generating}
+                />
               </Suspense>
               </div>
             </div>
