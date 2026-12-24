@@ -8,6 +8,7 @@ import type { Json } from "@/integrations/supabase/types";
 import type { FileItem } from "@/types/fileViewer";
 import type { Step } from "@/types/steps";
 import type { ChatMessage } from "@/types/chat";
+import type { ProjectDeployment } from "@/lib/deploy/deployHelpers";
 
 export interface ProjectSummary {
   id: string;
@@ -21,6 +22,7 @@ export interface ProjectDetail extends ProjectSummary {
   steps: Step[];
   llmMessages: ChatMessage[];
   prompt: string;
+  deployment: ProjectDeployment | null;
 }
 
 const createProjectSchema = z.object({
@@ -79,6 +81,7 @@ export const getProject = createServerFn({ method: "POST" })
       steps: (row.steps ?? []) as unknown as Step[],
       llmMessages: (row.llm_messages ?? []) as unknown as ChatMessage[],
       updatedAt: row.updated_at,
+      deployment: ((row as { deployment?: Json | null }).deployment ?? null) as unknown as ProjectDeployment | null,
     };
   });
 

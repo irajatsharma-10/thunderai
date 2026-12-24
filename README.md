@@ -40,10 +40,14 @@ An AI-powered in-browser IDE and full-stack app builder powered by TanStack Star
 
 3. **Set up database & auth in Supabase**
 
-   - Run `drizzle/migrations/0000_migration.sql` in your Supabase SQL Editor to create the schema and RLS policies.
+   - Run `drizzle/migrations/0000_migration.sql` (and optionally `0001_project_deployments.sql` to persist deployed URLs) in your Supabase SQL Editor to create the schema and RLS policies.
    - Under **Authentication → URL Configuration**, add `http://localhost:8080/**` to **Redirect URLs** and enable Google / GitHub providers as needed.
 
-4. **Start the development server**
+4. **Optional: Enable one-click Vercel deployment**
+
+   Set `VERCEL_TOKEN` (and optionally `VERCEL_TEAM_ID` and `VERCEL_DEPLOY_DOMAIN`, e.g. `sites.airajat.dev`) in `.env`. Without `VERCEL_DEPLOY_DOMAIN`, deployed projects get a live `https://<project>.vercel.app` URL. With `VERCEL_DEPLOY_DOMAIN`, add a wildcard DNS record (`*.sites` → `cname.vercel-dns.com`) so each site attaches to `https://<project>.sites.airajat.dev`.
+
+5. **Start the development server**
 
    ```sh
    npm run dev

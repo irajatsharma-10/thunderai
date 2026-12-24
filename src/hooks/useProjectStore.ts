@@ -13,6 +13,7 @@ import {
 import { Step } from "@/types/steps";
 import { FileItem } from "@/types/fileViewer";
 import { ChatMessage } from "@/types/chat";
+import type { ProjectDeployment } from "@/lib/deploy/deployHelpers";
 
 export function useProjectStore({
   files,
@@ -33,6 +34,7 @@ export function useProjectStore({
 }) {
   const [projectId, setProjectId] = useState<string | null>(initialProjectId);
   const [projectTitle, setProjectTitle] = useState("");
+  const [deployment, setDeployment] = useState<ProjectDeployment | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -74,6 +76,7 @@ export function useProjectStore({
         setFiles(loadedFiles);
         setLlmMessages(loadedMessages);
         setProjectTitle(data.title || "Untitled Project");
+        setDeployment(data.deployment ?? null);
         setProjectId(id);
 
         lastSavedFilesRef.current = JSON.stringify(loadedFiles);
@@ -180,6 +183,8 @@ export function useProjectStore({
     projectId,
     projectTitle,
     setProjectTitle,
+    deployment,
+    setDeployment,
     saveStatus,
     loading,
     error,

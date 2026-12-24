@@ -14,7 +14,7 @@ import { Loader } from "@/components/ui/Loader";
 import {
   ArrowLeft, Check, AlertCircle, ArrowUp, FileCode2,
   Save, RefreshCw, Download, Eye, Code2, Terminal as TerminalIcon,
-  PanelLeft, Pencil, Sun, Moon, FileJson, LogOut,
+  PanelLeft, Pencil, Sun, Moon, FileJson, LogOut, Rocket,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { BoltMark } from "@/components/ui/BoltMark";
@@ -23,6 +23,7 @@ import { downloadRunLog } from "@/lib/builder/exportRunLog";
 
 import { BuilderProvider, useBuilderContext } from "@/hooks/BuilderContext";
 import { FileItem } from "@/types/fileViewer";
+import { DeployDialog } from "@/components/builder/DeployDialog";
 
 const CodeEditor = lazy(() => import("@/components/editor/CodeEditor"));
 const Terminal = lazy(() => import("@/components/terminal/Terminal"));
@@ -178,6 +179,7 @@ function BuilderContent() {
   const [titleDraft, setTitleDraft] = useState("");
   const [leftPanePct, setLeftPanePct] = useState(32);
   const [isChatCollapsed, setIsChatCollapsed] = useState(false);
+  const [deployDialogOpen, setDeployDialogOpen] = useState(false);
   const [mobilePane, setMobilePane] = useState<"chat" | "workspace">("workspace");
   const [theme, setTheme] = useState<"light" | "dark">(() => {
     if (typeof window === "undefined") return "light";
@@ -584,15 +586,48 @@ function BuilderContent() {
             disabled={!state.files.length || project.saveStatus === "saving"}
             title="Save project"
             aria-label="Save project"
-            className={`flex items-center justify-center gap-1.5 text-xs font-medium disabled:opacity-35 disabled:cursor-not-allowed w-8 sm:w-auto px-0 sm:px-3.5 h-8 rounded-full transition-all cursor-pointer ${
+            className="flex items-center justify-center gap-1.5 text-xs font-medium text-st-ink-soft hover:text-st-ink bg-st-paper-2 hover:bg-st-paper-3 border border-st-line disabled:opacity-35 disabled:cursor-not-allowed w-8 sm:w-auto px-0 sm:px-3 h-8 rounded-full transition-colors cursor-pointer"
+          >
+            <Save className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+            <span className="hidden sm:inline">Save</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDeployDialogOpen(true)}
+            disabled={!state.files.length || !project.projectId || engine.generating}
+            title={
+              project.deployment?.state === "READY"
+                ? `Live at ${project.deployment.liveUrl}`
+                : "Deploy website"
+            }
+            aria-label="Deploy website"
+            className={`flex items-center justify-center gap-1.5 text-xs font-semibold disabled:opacity-35 disabled:cursor-not-allowed w-8 sm:w-auto px-0 sm:px-3.5 h-8 rounded-full transition-all cursor-pointer ${
               isDark
                 ? "bg-st-volt text-st-volt-ink hover:shadow-[2px_2px_0_var(--st-storm)]"
                 : "bg-st-ink text-st-paper hover:shadow-[2px_2px_0_var(--st-volt-deep)]"
             }`}
           >
-            <Save className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
-            <span className="hidden sm:inline">Save</span>
+            <Rocket className="w-3.5 h-3.5 sm:w-3 sm:h-3" />
+            <span className="hidden sm:inline">
+              {project.deployment?.state === "READY" ? "Deployed" : "Deploy"}
+            </span>
+            {project.deployment?.state === "READY" && (
+              <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden />
+            )}
           </button>
+
+          <DeployDialog
+            open={deployDialogOpen}
+            onOpenChange={setDeployDialogOpen}
+            projectId={project.projectId}
+            projectTitle={displayTitle}
+            files={state.files}
+            deployment={project.deployment}
+            onDeploymentChange={project.setDeployment}
+            onSaveBeforeDeploy={project.saveProject}
+            isDark={isDark}
+          />
 
           <button
             type="button"

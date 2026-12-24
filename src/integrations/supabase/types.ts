@@ -17,6 +17,7 @@ export type Database = {
       projects: {
         Row: {
           created_at: string
+          deployment?: Json | null
           files: Json
           id: string
           llm_messages: Json
@@ -28,6 +29,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          deployment?: Json | null
           files?: Json
           id?: string
           llm_messages?: Json
@@ -39,6 +41,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deployment?: Json | null
           files?: Json
           id?: string
           llm_messages?: Json
