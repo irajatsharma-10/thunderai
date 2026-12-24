@@ -9,15 +9,21 @@
  */
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { Step, StepType } from "@/types/steps";
 import { FileItem } from "@/types/fileViewer";
 import { ChatMessage } from "@/types/chat";
+import { rebasePath, renamePathInTree } from "@/lib/utils/treeRename";
 
 export function useBuilderState() {
   const [steps, setSteps] = useState<Step[]>([]);
   const [files, setFiles] = useState<FileItem[]>([]);
   const [llmMessages, setLlmMessages] = useState<ChatMessage[]>([]);
+  const filesRef = useRef<FileItem[]>(files);
+
+  useEffect(() => {
+    filesRef.current = files;
+  }, [files]);
 
   const updateFileContent = useCallback((filePath: string, newContent: string) => {
     const normalise = (p: string) => (p.startsWith("/") ? p : `/${p}`);
@@ -97,6 +103,32 @@ export function useBuilderState() {
     setSteps((prev) => prev.filter((s) => !s.path || normalise(s.path) !== target));
   }, []);
 
+  const renameEntry = useCallback(
+    (oldPath: string, newName: string): { oldPath: string; nextPath: string } | null => {
+      const normalise = (p: string) => (p.startsWith("/") ? p : `/${p}`);
+      const normalizedOld = normalise(oldPath);
+      const result = renamePathInTree(filesRef.current, normalizedOld, newName);
+      if (!result) return null;
+
+      filesRef.current = result.nextTree;
+      setFiles(result.nextTree);
+      setSteps((prev) =>
+        prev.map((s) => {
+          if (!s.path) return s;
+          const rebased = rebasePath(s.path, normalizedOld, result.nextPath);
+          if (!rebased) return s;
+          return {
+            ...s,
+            path: s.path.startsWith("/") ? rebased : rebased.slice(1),
+          };
+        })
+      );
+
+      return { oldPath: normalizedOld, nextPath: result.nextPath };
+    },
+    []
+  );
+
   return {
     steps,
     files,
@@ -108,5 +140,6 @@ export function useBuilderState() {
     createFile,
     createFolder,
     deleteFile,
+    renameEntry,
   };
 }

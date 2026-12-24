@@ -11,6 +11,7 @@ import {
   findFileByPath,
   readWebContainerTree,
 } from "@/lib/webcontainer/filesystem/syncFileTree";
+import { rebasePath } from "@/lib/utils/treeRename";
 import { resizeTextarea } from "@/lib/utils";
 import { toMountStructure } from "@/lib/utils/fileUtils";
 import { ChatPanel } from "@/components/chat/ChatPanel";
@@ -363,6 +364,33 @@ function BuilderContent() {
       setSelectedFile((prev) => prev?.path === filePath ? { ...prev, content: newContent } : prev);
     },
     [state, runtime]
+  );
+
+  const handleRenameEntry = useCallback(
+    (oldPath: string, newName: string): boolean => {
+      const outcome = state.renameEntry(oldPath, newName);
+      if (!outcome) return false;
+
+      const { oldPath: normalizedOld, nextPath } = outcome;
+      setSelectedFile((prev) => {
+        if (!prev) return null;
+        const rebased = rebasePath(prev.path, normalizedOld, nextPath);
+        if (!rebased) return prev;
+        return {
+          ...prev,
+          path: rebased,
+          name: rebased.split("/").pop() || prev.name,
+        };
+      });
+
+      if (runtime.webcontainer) {
+        void runtime.renameFile(normalizedOld, nextPath).catch(() => {
+          void syncFromWebContainer();
+        });
+      }
+      return true;
+    },
+    [state, runtime, syncFromWebContainer]
   );
 
   const handleDownload = async () => {
@@ -880,6 +908,7 @@ function BuilderContent() {
                       runtime.deleteFile(path);
                       setSelectedFile((prev) => prev?.path === path ? null : prev);
                     }}
+                    onRename={handleRenameEntry}
                   />
                 </aside>
               </>

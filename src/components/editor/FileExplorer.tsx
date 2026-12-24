@@ -24,10 +24,12 @@ import {
   FilePlus,
   FolderPlus,
   Trash2,
+  Pencil,
   Search,
   X,
 } from "lucide-react";
 import { FileItem } from "@/types/fileViewer";
+import { computeRenamedPath, rebasePath, validateEntryName } from "@/lib/utils/treeRename";
 
 interface FileExplorerProps {
   files: FileItem[];
@@ -36,6 +38,7 @@ interface FileExplorerProps {
   onCreateFile?: (name: string) => void;
   onCreateFolder?: (name: string) => void;
   onDeleteFile?: (path: string) => void;
+  onRename?: (oldPath: string, newName: string) => boolean | void;
 }
 
 interface FileNodeProps {
@@ -44,6 +47,13 @@ interface FileNodeProps {
   onFileClick: (file: FileItem) => void;
   selectedFilePath?: string;
   onDeleteFile?: (path: string) => void;
+  onRenameStart?: (item: FileItem) => void;
+  editingPath?: string | null;
+  editingName?: string;
+  editingError?: string | null;
+  onEditingNameChange?: (value: string) => void;
+  onRenameSubmit?: () => void;
+  onRenameCancel?: () => void;
   isExpanded: boolean;
   onToggleExpand: (path: string, currentExpanded: boolean) => void;
   resolveExpanded: (item: FileItem, depth: number) => boolean;
@@ -107,14 +117,23 @@ function FileNode({
   onFileClick,
   selectedFilePath,
   onDeleteFile,
+  onRenameStart,
+  editingPath,
+  editingName,
+  editingError,
+  onEditingNameChange,
+  onRenameSubmit,
+  onRenameCancel,
   isExpanded,
   onToggleExpand,
   resolveExpanded,
   isNew,
 }: FileNodeProps) {
   const isActive = item.type === "file" && item.path === selectedFilePath;
+  const isEditing = editingPath === item.path;
 
   const handleClick = () => {
+    if (isEditing) return;
     if (item.type === "folder") {
       onToggleExpand(item.path, isExpanded);
     } else {
@@ -153,24 +172,86 @@ function FileNode({
           ) : (
             getFileIcon(item.name)
           )}
-          <span className="text-[13px] font-medium truncate leading-none">{item.name}</span>
+          {isEditing ? (
+            <input
+              type="text"
+              autoFocus
+              value={editingName ?? ""}
+              onChange={(e) => onEditingNameChange?.(e.target.value)}
+              onClick={(e) => e.stopPropagation()}
+              onFocus={(e) => {
+                if (item.type === "file") {
+                  const dotIdx = e.target.value.lastIndexOf(".");
+                  if (dotIdx > 0) e.target.setSelectionRange(0, dotIdx);
+                  else e.target.select();
+                } else {
+                  e.target.select();
+                }
+              }}
+              onBlur={() => onRenameSubmit?.()}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  onRenameSubmit?.();
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  onRenameCancel?.();
+                }
+              }}
+              aria-label={`Rename ${item.name}`}
+              className={`bg-bg-elevated border rounded px-1 h-5 text-[12.5px] font-medium text-text-primary outline-none flex-1 min-w-0 ${
+                editingError ? "border-red-500" : "border-accent"
+              }`}
+            />
+          ) : (
+            <span className="text-[13px] font-medium truncate leading-none">{item.name}</span>
+          )}
         </div>
 
-        {item.type === "file" && onDeleteFile && (
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              if (confirm(`Are you sure you want to delete ${item.name}?`)) {
-                onDeleteFile(item.path);
-              }
-            }}
-            className="opacity-0 group-hover:opacity-100 hover:text-red-500 hover:bg-bg-overlay/80 p-0.5 rounded transition-opacity duration-150 shrink-0 cursor-pointer flex items-center justify-center"
-            title="Delete File"
-          >
-            <Trash2 className="w-3 h-3" />
-          </button>
+        {!isEditing && (onRenameStart || (item.type === "file" && onDeleteFile)) && (
+          <div className="flex items-center gap-0.5 shrink-0">
+            {onRenameStart && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRenameStart(item);
+                }}
+                className="opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-text-primary hover:bg-bg-overlay/80 p-0.5 rounded transition-opacity duration-150 shrink-0 cursor-pointer flex items-center justify-center"
+                title={item.type === "folder" ? "Rename Folder" : "Rename File"}
+                aria-label={item.type === "folder" ? `Rename folder ${item.name}` : `Rename file ${item.name}`}
+              >
+                <Pencil className="w-3 h-3" />
+              </button>
+            )}
+            {item.type === "file" && onDeleteFile && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (confirm(`Are you sure you want to delete ${item.name}?`)) {
+                    onDeleteFile(item.path);
+                  }
+                }}
+                className="opacity-0 group-hover:opacity-100 focus:opacity-100 hover:text-red-500 hover:bg-bg-overlay/80 p-0.5 rounded transition-opacity duration-150 shrink-0 cursor-pointer flex items-center justify-center"
+                title="Delete File"
+                aria-label={`Delete file ${item.name}`}
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+            )}
+          </div>
         )}
       </div>
+      {isEditing && editingError && (
+        <p
+          className="text-[10.5px] text-red-500 py-0.5 truncate"
+          style={{ paddingLeft: `${26 + depth * 12}px`, paddingRight: "8px" }}
+        >
+          {editingError}
+        </p>
+      )}
 
       {item.type === "folder" && item.children && (
         <div
@@ -188,6 +269,13 @@ function FileNode({
               onFileClick={onFileClick}
               selectedFilePath={selectedFilePath}
               onDeleteFile={onDeleteFile}
+              onRenameStart={onRenameStart}
+              editingPath={editingPath}
+              editingName={editingName}
+              editingError={editingError}
+              onEditingNameChange={onEditingNameChange}
+              onRenameSubmit={onRenameSubmit}
+              onRenameCancel={onRenameCancel}
               isExpanded={resolveExpanded(child, depth + 1)}
               onToggleExpand={onToggleExpand}
               resolveExpanded={resolveExpanded}
@@ -206,13 +294,60 @@ export function FileExplorer({
   onCreateFile,
   onCreateFolder,
   onDeleteFile,
+  onRename,
 }: FileExplorerProps) {
   const [isCreating, setIsCreating] = useState<"file" | "folder" | null>(null);
   const [newItemName, setNewItemName] = useState("");
+  const [editingItem, setEditingItem] = useState<FileItem | null>(null);
+  const [editingName, setEditingName] = useState("");
+  const [editingError, setEditingError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
   const [newFilePaths, setNewFilePaths] = useState<Set<string>>(new Set());
   const knownPathsRef = useRef<Set<string>>(new Set());
+
+  const handleRenameStart = (item: FileItem) => {
+    setEditingItem(item);
+    setEditingName(item.name);
+    setEditingError(null);
+  };
+
+  const handleRenameCancel = () => {
+    setEditingItem(null);
+    setEditingName("");
+    setEditingError(null);
+  };
+
+  const handleRenameSubmit = () => {
+    if (!editingItem) return;
+    const trimmed = editingName.trim();
+    if (trimmed === editingItem.name) {
+      handleRenameCancel();
+      return;
+    }
+    const validationError = validateEntryName(trimmed);
+    if (validationError) {
+      setEditingError(validationError);
+      return;
+    }
+    const nextPath = computeRenamedPath(editingItem.path, trimmed);
+    const result = onRename?.(editingItem.path, trimmed);
+    if (result === false) {
+      setEditingError("A file or folder with that name already exists.");
+      return;
+    }
+    if (editingItem.type === "folder") {
+      setExpandedFolders((prev) => {
+        const updated: Record<string, boolean> = {};
+        for (const [k, v] of Object.entries(prev)) {
+          const rebased = rebasePath(k, editingItem.path, nextPath);
+          updated[rebased ?? k] = v;
+        }
+        return updated;
+      });
+    }
+    handleRenameCancel();
+  };
 
   useEffect(() => {
     const currentPaths = new Set<string>();
@@ -532,6 +667,16 @@ export function FileExplorer({
               onFileClick={onFileSelect}
               selectedFilePath={selectedFilePath}
               onDeleteFile={onDeleteFile}
+              onRenameStart={onRename ? handleRenameStart : undefined}
+              editingPath={editingItem?.path ?? null}
+              editingName={editingName}
+              editingError={editingError}
+              onEditingNameChange={(val) => {
+                setEditingName(val);
+                if (editingError) setEditingError(null);
+              }}
+              onRenameSubmit={handleRenameSubmit}
+              onRenameCancel={handleRenameCancel}
               isExpanded={resolveExpanded(file, 0)}
               onToggleExpand={handleToggleExpand}
               resolveExpanded={resolveExpanded}

@@ -45,3 +45,14 @@ export async function createDirectory(container: WebContainer, dirPath: string):
   const normalizedPath = dirPath.startsWith("/") ? dirPath : `/${dirPath}`;
   await container.fs.mkdir(normalizedPath);
 }
+
+export async function renameEntry(
+  container: WebContainer,
+  oldPath: string,
+  newPath: string
+): Promise<void> {
+  const normalizedOld = oldPath.startsWith("/") ? oldPath : `/${oldPath}`;
+  const normalizedNew = newPath.startsWith("/") ? newPath : `/${newPath}`;
+  await ensureParentDirs(container, normalizedNew);
+  await container.fs.rename(normalizedOld, normalizedNew);
+}

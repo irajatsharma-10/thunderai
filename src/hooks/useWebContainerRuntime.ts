@@ -644,6 +644,12 @@ export function useWebContainerRuntime(projectId: string | null) {
     await FileSystem.createDirectory(container, toAbsolute(dirPath));
   }, []);
 
+  const renameFile = useCallback(async (oldPath: string, newPath: string) => {
+    const container = webcontainerRef.current;
+    if (!container) throw new Error("WebContainer is not ready.");
+    await FileSystem.renameEntry(container, toAbsolute(oldPath), toAbsolute(newPath));
+  }, []);
+
   const readFile = useCallback(async (filePath: string): Promise<string> => {
     const container = webcontainerRef.current;
     if (!container) throw new Error("WebContainer is not ready.");
@@ -662,6 +668,7 @@ export function useWebContainerRuntime(projectId: string | null) {
     writeFile,
     deleteFile,
     createDirectory,
+    renameFile,
     runShell,
     scheduleInstall,
     retryInstall,
