@@ -9,7 +9,6 @@ vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     auth: {
       signInWithOAuth: vi.fn().mockResolvedValue({ data: {}, error: null }),
-      signInAnonymously: vi.fn().mockResolvedValue({ data: {}, error: null }),
     },
   },
 }));
@@ -41,10 +40,11 @@ describe("AuthForm", () => {
     vi.clearAllMocks();
   });
 
-  it("renders Google and Guest buttons with no GitHub or email/password auth", () => {
+  it("renders only Google sign-in with no Guest, GitHub, or email/password auth", () => {
     const el = mount(<AuthForm idPrefix="test-auth" />);
     expect(el.textContent).toContain("Continue with Google");
-    expect(el.textContent).toContain("Continue as Guest");
+    expect(el.textContent).not.toContain("Continue as Guest");
+    expect(el.querySelector("#test-auth-guest")).toBeNull();
     expect(el.textContent).not.toContain("Continue with GitHub");
     expect(el.querySelector("#test-auth-github")).toBeNull();
     expect(el.querySelector('input[type="email"]')).toBeNull();
@@ -95,17 +95,5 @@ describe("AuthForm", () => {
     expect(supabase.auth.signInWithOAuth).not.toHaveBeenCalled();
     const alert = el.querySelector('[role="alert"]');
     expect(alert?.textContent).toContain("Google OAuth is not enabled in your Supabase project yet");
-  });
-
-  it("triggers anonymous Guest sign-in when clicked", async () => {
-    const { supabase } = await import("@/integrations/supabase/client");
-    const el = mount(<AuthForm idPrefix="test-auth" next="/builder?prompt=hi" />);
-    const guestBtn = el.querySelector("#test-auth-guest") as HTMLButtonElement;
-
-    await act(async () => {
-      guestBtn.click();
-    });
-
-    expect(supabase.auth.signInAnonymously).toHaveBeenCalledTimes(1);
   });
 });

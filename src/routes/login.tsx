@@ -90,7 +90,7 @@ function LoginPage() {
               <span className="font-serif italic font-normal st-highlight">Build today.</span>
             </h1>
             <p className="text-[13px] text-st-ink-soft mt-1.5 leading-relaxed">
-              Sign in with Google or continue as a guest to open your projects.
+              Sign in with Google to open your projects.
             </p>
           </div>
 

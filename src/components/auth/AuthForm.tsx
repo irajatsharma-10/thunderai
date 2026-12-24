@@ -1,9 +1,9 @@
 /**
- * Shared Stormpaper OAuth / Guest sign-in component used by both /login and AuthModal.
- * Uses Supabase Auth (Google OAuth and optional Anonymous guest sign-in).
+ * Shared Stormpaper OAuth sign-in component used by both /login and AuthModal.
+ * Uses Supabase Auth (Google OAuth).
  */
 import { useEffect, useState } from "react";
-import { AlertCircle, ArrowRight, Loader2, UserRound } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { sanitizeNextPath } from "@/lib/auth/redirect";
 
@@ -25,7 +25,7 @@ function readOAuthCallbackError(): string | null {
 function formatGoogleOAuthError(message: string): string {
   const lower = message.toLowerCase();
   if (lower.includes("provider is not enabled") || lower.includes("unsupported provider")) {
-    return "Google OAuth is not enabled in your Supabase project yet. Enable Google in Supabase Dashboard → Authentication → Providers, or use Continue as Guest below.";
+    return "Google OAuth is not enabled in your Supabase project yet. Enable Google in Supabase Dashboard → Authentication → Providers.";
   }
   return message;
 }
@@ -55,16 +55,8 @@ async function isGoogleOAuthEnabled(): Promise<boolean> {
   }
 }
 
-function formatGuestError(message: string): string {
-  const lower = message.toLowerCase();
-  if (lower.includes("anonymous sign-ins are disabled") || lower.includes("anonymous provider")) {
-    return "Guest sign-in is not enabled in your Supabase project yet. Enable Anonymous Sign-Ins in Supabase Dashboard → Authentication → Sign In / Providers.";
-  }
-  return message;
-}
-
 export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
-  const [busy, setBusy] = useState<"google" | "guest" | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -76,7 +68,7 @@ export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
 
   const handleGoogleSignIn = async () => {
     setError(null);
-    setBusy("google");
+    setBusy(true);
     try {
       const target = sanitizeNextPath(next);
       if (target) sessionStorage.setItem("thunder_oauth_next", target);
@@ -84,7 +76,7 @@ export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
       const enabled = await isGoogleOAuthEnabled();
       if (!enabled) {
         setError(formatGoogleOAuthError("Unsupported provider: provider is not enabled"));
-        setBusy(null);
+        setBusy(false);
         return;
       }
 
@@ -97,29 +89,11 @@ export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
       });
       if (oauthErr) {
         setError(formatGoogleOAuthError(oauthErr.message || "Sign-in failed. Please try again."));
-        setBusy(null);
+        setBusy(false);
       }
     } catch {
       setError("Sign-in failed. Please try again.");
-      setBusy(null);
-    }
-  };
-
-  const handleGuest = async () => {
-    setError(null);
-    setBusy("guest");
-    try {
-      const target = sanitizeNextPath(next);
-      if (target) sessionStorage.setItem("thunder_oauth_next", target);
-
-      const { error: guestErr } = await supabase.auth.signInAnonymously();
-      if (guestErr) {
-        setError(formatGuestError(guestErr.message || "Guest sign-in failed. Please try again."));
-        setBusy(null);
-      }
-    } catch {
-      setError("Guest sign-in failed. Please try again.");
-      setBusy(null);
+      setBusy(false);
     }
   };
 
@@ -140,11 +114,11 @@ export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
           id={`${idPrefix}-google`}
           type="button"
           onClick={handleGoogleSignIn}
-          disabled={busy !== null}
+          disabled={busy}
           className="group w-full h-11 px-4 rounded-full bg-st-sheet border border-st-ink text-st-ink font-medium text-[13.5px] flex items-center justify-between transition-all duration-150 cursor-pointer hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--st-volt-deep)] active:translate-x-0 active:translate-y-0 active:shadow-none disabled:opacity-60 disabled:pointer-events-none"
         >
           <span className="flex items-center gap-3">
-            {busy === "google" ? (
+            {busy ? (
               <Loader2 className="w-4 h-4 animate-spin shrink-0" />
             ) : (
               <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -167,24 +141,6 @@ export function AuthForm({ next, idPrefix = "auth" }: AuthFormProps) {
               </svg>
             )}
             <span>Continue with Google</span>
-          </span>
-          <ArrowRight className="w-3.5 h-3.5 text-st-ink-faint group-hover:text-st-ink group-hover:translate-x-0.5 transition-all" />
-        </button>
-
-        <button
-          id={`${idPrefix}-guest`}
-          type="button"
-          onClick={handleGuest}
-          disabled={busy !== null}
-          className="group w-full h-11 px-4 rounded-full bg-st-paper-2 border border-st-ink/30 text-st-ink font-medium text-[13.5px] flex items-center justify-between transition-all duration-150 cursor-pointer hover:border-st-ink hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_var(--st-volt-deep)] active:translate-x-0 active:translate-y-0 active:shadow-none disabled:opacity-60 disabled:pointer-events-none"
-        >
-          <span className="flex items-center gap-3">
-            {busy === "guest" ? (
-              <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-            ) : (
-              <UserRound className="w-4 h-4 shrink-0 text-st-ink-soft" />
-            )}
-            <span>Continue as Guest</span>
           </span>
           <ArrowRight className="w-3.5 h-3.5 text-st-ink-faint group-hover:text-st-ink group-hover:translate-x-0.5 transition-all" />
         </button>

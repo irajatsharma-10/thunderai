@@ -7,7 +7,7 @@ An AI-powered in-browser IDE and full-stack app builder powered by TanStack Star
 - **Streaming AI App Generation** — Generates React and Node starter projects with intent routing and multi-provider support (`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, or any OpenAI-compatible `AI_API_KEY` + `AI_BASE_URL`).
 - **In-Browser WebContainer Runtime** — Installs packages, runs dev servers, streams terminal output, and live-previews generated apps directly in the browser.
 - **Monaco Code Workspace** — File explorer, syntax-highlighted editor, responsive device preview toolbar, and run-log export.
-- **Supabase Auth & Persistence** — Google/GitHub OAuth, guest sessions, and owner-scoped project persistence via Row Level Security.
+- **Supabase Auth & Persistence** — Google OAuth and owner-scoped project persistence via Row Level Security.
 
 ## Tech Stack
 
