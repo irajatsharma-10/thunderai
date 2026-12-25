@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createVercelDeployment,
+  deleteVercelProject,
   fetchVercelDeploymentStatus,
   getDeployConfigStatusFromEnv,
 } from "./vercelDeploy.server";
@@ -179,5 +180,34 @@ describe("vercelDeploy.server", () => {
     expect(deployment.state).toBe("ERROR");
     expect(buildErrors).toContain("Build failed: Could not resolve ./Missing");
     expect(deployment.errorMessage).toContain("Could not resolve ./Missing");
+  });
+
+  it("deletes Vercel projects and treats 404 as already deleted", async () => {
+    process.env.VERCEL_TOKEN = "tok_test_123456";
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { message: "Not found" } }), { status: 404 }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { message: "Forbidden" } }), { status: 403 }),
+      );
+
+    expect(await deleteVercelProject({ projectIdOrName: "prj_1" })).toEqual({ deleted: true });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.vercel.com/v9/projects/prj_1",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+    expect(await deleteVercelProject({ projectIdOrName: "prj_gone" })).toEqual({
+      deleted: true,
+      notFound: true,
+    });
+    const failed = await deleteVercelProject({ projectIdOrName: "prj_other" });
+    expect(failed.deleted).toBe(false);
+    expect(failed.error).toMatch(/forbidden/i);
+
+    delete process.env.VERCEL_TOKEN;
+    expect((await deleteVercelProject({ projectIdOrName: "prj_no_tok" })).deleted).toBe(false);
   });
 });

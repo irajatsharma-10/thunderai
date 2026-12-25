@@ -138,14 +138,62 @@ export const updateProject = createServerFn({ method: "POST" })
 
 export const deleteProject = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((input: { id: string }) => input)
-  .handler(async ({ data, context }): Promise<{ ok: true }> => {
-    const { error } = await context.supabase
-      .from("projects")
-      .delete()
-      .eq("id", data.id)
-      .eq("user_id", context.userId);
+  .validator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(
+    async ({
+      data,
+      context,
+    }): Promise<{ ok: true; vercelDeleted: boolean; vercelWarning?: string }> => {
+      // Read the owned row first so we know whether a Vercel project is linked.
+      const { data: existing, error: fetchError } = await context.supabase
+        .from("projects")
+        .select("*")
+        .eq("id", data.id)
+        .eq("user_id", context.userId)
+        .maybeSingle();
 
-    if (error) throw new Error(error.message);
-    return { ok: true };
-  });
+      if (fetchError) throw new Error(fetchError.message);
+      if (!existing) return { ok: true, vercelDeleted: false };
+
+      const { error } = await context.supabase
+        .from("projects")
+        .delete()
+        .eq("id", data.id)
+        .eq("user_id", context.userId);
+
+      if (error) throw new Error(error.message);
+
+      const deployment = (existing as { deployment?: ProjectDeployment | null }).deployment;
+      const vercelRef =
+        deployment?.provider === "vercel"
+          ? deployment.vercelProjectId || deployment.vercelProjectName
+          : undefined;
+
+      if (!vercelRef) {
+        return { ok: true, vercelDeleted: false };
+      }
+
+      try {
+        const { deleteVercelProject } = await import("@/lib/server/vercelDeploy.server");
+        const result = await deleteVercelProject({ projectIdOrName: vercelRef });
+        if (!result.deleted) {
+          console.warn(`[Delete] Failed to delete Vercel project ${vercelRef}:`, result.error);
+          return {
+            ok: true,
+            vercelDeleted: false,
+            vercelWarning:
+              "Project deleted from Thunder, but its Vercel deployment could not be removed automatically. You can delete it in your Vercel dashboard.",
+          };
+        }
+        return { ok: true, vercelDeleted: true };
+      } catch (err) {
+        console.warn(`[Delete] Error removing Vercel project ${vercelRef}:`, err);
+        return {
+          ok: true,
+          vercelDeleted: false,
+          vercelWarning:
+            "Project deleted from Thunder, but its Vercel deployment could not be removed automatically. You can delete it in your Vercel dashboard.",
+        };
+      }
+    }
+  );

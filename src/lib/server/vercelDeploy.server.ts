@@ -317,6 +317,31 @@ export async function verifyVercelProjectDomain(params: {
   };
 }
 
+export async function deleteVercelProject(params: {
+  projectIdOrName: string;
+  overrideToken?: string;
+  overrideTeamId?: string;
+}): Promise<{ deleted: boolean; notFound?: boolean; error?: string }> {
+  const token = params.overrideToken?.trim() || process.env.VERCEL_TOKEN?.trim();
+  if (!token) {
+    return { deleted: false, error: "Vercel token is not configured on the server." };
+  }
+  const teamId = params.overrideTeamId?.trim() || process.env.VERCEL_TEAM_ID?.trim() || undefined;
+  const creds: VercelCredentials = { token, teamId };
+  const res = await vercelRequest<unknown>(
+    `/v9/projects/${encodeURIComponent(params.projectIdOrName)}`,
+    creds,
+    { method: "DELETE" },
+  );
+  if (res.ok) {
+    return { deleted: true };
+  }
+  if (res.status === 404) {
+    return { deleted: true, notFound: true };
+  }
+  return { deleted: false, error: res.message };
+}
+
 export async function fetchVercelDeploymentStatus(params: {
   existing: ProjectDeployment;
   overrideToken?: string;

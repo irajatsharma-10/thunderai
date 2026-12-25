@@ -316,10 +316,23 @@ function Dashboard() {
 
   const handleDeleteProject = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm("Are you sure you want to delete this project?")) return;
+    if (
+      !confirm(
+        "Are you sure you want to delete this project? Any live site deployed from it will also be removed."
+      )
+    )
+      return;
     try {
-      await deleteProject({ data: { id } });
+      const result = await deleteProject({ data: { id } });
+      try {
+        window.localStorage.removeItem(`thunder:project-health:${id}`);
+      } catch {
+        // ignore storage errors
+      }
       setProjects((prev) => prev.filter((p) => p.id !== id));
+      if (result.vercelWarning) {
+        alert(result.vercelWarning);
+      }
     } catch (error) {
       console.error("Failed to delete project:", error);
       alert("Failed to delete project");
