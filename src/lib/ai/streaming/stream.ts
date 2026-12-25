@@ -64,19 +64,29 @@ async function fetchStream(
     }
 
     if (res.status === 429) {
-      lastError = new Error("Rate limited (429)");
+      let msg = "High demand right now. Please wait a moment and try again.";
+      try {
+        const errData = (await res.json()) as { error?: string };
+        if (errData?.error?.trim()) msg = errData.error.trim();
+      } catch {
+        // ignore non-JSON error body
+      }
+      lastError = new Error(msg);
       continue;
     }
 
     if (!res.ok) {
-      let detail = "";
       try {
         const errData = (await res.json()) as { error?: string };
-        if (errData?.error) detail = ` — ${errData.error}`;
-      } catch {
-        // ignore non-JSON error body
+        if (errData?.error?.trim()) {
+          throw new Error(errData.error.trim());
+        }
+      } catch (parseErr) {
+        if (parseErr instanceof Error && !(parseErr instanceof SyntaxError)) {
+          throw parseErr;
+        }
       }
-      throw new Error(`Chat request failed (${res.status})${detail}`);
+      throw new Error(`Chat request failed (${res.status})`);
     }
 
     const reader = res.body?.getReader();

@@ -311,6 +311,8 @@ export function useBuilderEngine({
           );
         } else if (msg.includes("Failed to fetch") || msg.includes("network")) {
           setGenerationError("Network error. Check your connection and click Retry.");
+        } else if (/please try again|\(Ref:\s*TH-/i.test(msg)) {
+          setGenerationError(msg);
         } else {
           setGenerationError(`Generation failed: ${msg}. Click Retry to try again.`);
         }

@@ -11,6 +11,11 @@ import { buildSystemPrompt } from "@/lib/ai/prompts/buildSystemPrompt";
 import { classifyRequest, selectGenerationModel, STRONG_GENERATION_MODEL } from "@/lib/ai/prompts/intent";
 import { resolveAiProviderConfig } from "@/lib/ai/provider";
 import { callUpstreamWithRetry } from "@/lib/ai/upstreamRetry";
+import {
+  buildUnexpectedErrorResponse,
+  buildUpstreamErrorResponse,
+  createErrorReferenceId,
+} from "@/lib/ai/chatErrors";
 import { nodeStarterTemplate } from "@/config/templates/nodeStarterTemplate";
 import { reactStarterTemplate } from "@/config/templates/reactStarterTemplate";
 import type { ChatMessage } from "@/types/chat";
@@ -287,21 +292,30 @@ export const Route = createFileRoute("/api/chat")({
           const gatewayRes = upstream.response;
 
           if (!gatewayRes.ok) {
-            const message = extractUpstreamError(upstream.errorText ?? "", gatewayRes.status);
+            const rawMessage = extractUpstreamError(upstream.errorText ?? "", gatewayRes.status);
+            const referenceId = createErrorReferenceId();
             console.error(
-              `[/api/chat] Upstream ${gatewayRes.status} (${provider.provider}, model=${upstream.model}):`,
-              message
+              `[/api/chat] [${referenceId}] Upstream ${gatewayRes.status} (${provider.provider}, model=${upstream.model}):`,
+              rawMessage
             );
-            return jsonError(gatewayRes.status === 429 ? 429 : 502, {
-              error: `${message} (model: ${upstream.model})`,
-              code: gatewayRes.status === 429 ? "UPSTREAM_RATE_LIMIT" : "UPSTREAM_ERROR",
+            const safeError = buildUpstreamErrorResponse({
+              upstreamStatus: gatewayRes.status,
+              rawMessage,
+              model: upstream.model,
+              referenceId,
             });
+            return jsonError(safeError.status, safeError.body);
           }
 
           if (!gatewayRes.body) {
+            const referenceId = createErrorReferenceId();
+            console.error(
+              `[/api/chat] [${referenceId}] Empty upstream response stream (${provider.provider}, model=${upstream.model})`
+            );
             return jsonError(502, {
-              error: "AI provider returned an empty response stream",
+              error: `Our AI service returned an empty response. Please try again. (Ref: ${referenceId})`,
               code: "UPSTREAM_EMPTY_STREAM",
+              referenceId,
             });
           }
 
@@ -371,14 +385,19 @@ export const Route = createFileRoute("/api/chat")({
           if (request.signal.aborted || isAbortError(error)) {
             return new Response(null, { status: 499 });
           }
-          console.error("Chat endpoint error:", error);
+          const referenceId = createErrorReferenceId();
+          console.error(`[/api/chat] [${referenceId}] Chat endpoint error:`, error);
           const msg = error instanceof Error ? error.message : "Generation failed";
           const causeMsg =
             error instanceof Error && error.cause instanceof Error
               ? error.cause.message
               : undefined;
           const detail = causeMsg && causeMsg !== msg ? `${msg} (${causeMsg})` : msg;
-          return jsonError(/timed out after/.test(msg) ? 504 : 500, { error: detail || "Generation failed" });
+          const safeError = buildUnexpectedErrorResponse({
+            rawMessage: detail || "Generation failed",
+            referenceId,
+          });
+          return jsonError(safeError.status, safeError.body);
         }
       },
     },
